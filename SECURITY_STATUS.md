@@ -17,7 +17,24 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - **Bug 2**: el guard de "no dejar el sistema sin ningún `super_admin` activo" (en `updateUser`, `toggleUserStatus`, `deleteUser`, `setUserSuspension`) hacía `count()` + `update()` sin transacción ni lock — condición de carrera latente entre dos operaciones concurrentes sobre dos `super_admin` distintos. Corregido envolviendo cada operación en una transacción con `SELECT ... FOR UPDATE` sobre las filas de `super_admin` activo antes de decidir, mismo patrón que `transfer-validation.service.ts`.
   - Referencia backend: commit `0d68474`.
   - Validado con tests que simulan la condición de carrera (llamadas secuenciales con conteo bloqueado decreciente) y confirman que como máximo una de dos operaciones concurrentes puede completarse.
-- Pendiente de esta misma auditoría, no resuelto todavía: notificación al usuario cuando un admin cambia sus datos, `audit_logs` sin snapshot antes/después ni `targetUserId` indexado, indicador visual de "esta es tu propia cuenta", y reset de 2FA para un admin bloqueado.
+### Gestión de usuarios: resto de hallazgos de la auditoría 2026-08-03
+
+- Fecha: 2026-08-05.
+- Cierra el resto de hallazgos no críticos de [docs/audits/2026-08-03-user-management-audit.md](docs/audits/2026-08-03-user-management-audit.md), dejados pendientes tras resolver los dos bugs críticos (ver entrada de arriba).
+- **Notificación al usuario**: ningún cambio admin-driven (email, nombre, teléfono, rol, activar/desactivar, suspender/reactivar) notificaba al usuario afectado — `notifyEmailChanged`/`notifyPasswordChanged` existían sin usarse. Ahora `updateUser` captura el estado previo dentro de la transacción y notifica después de confirmar (nunca dentro de la transacción); `toggleUserStatus`/`setUserSuspension` notifican el cambio de estado. `deleteUser` no notifica a propósito — el email ya quedó anonimizado para ese momento.
+  - Referencia backend: commit `9355384`.
+  - Validado con 6 tests nuevos y verificación en vivo: editar el nombre de un usuario de prueba desde el panel generó una fila real en `notifications` para ese usuario dentro del mismo request.
+- **`audit_logs` sin trazabilidad indexada ni snapshot previo**: `targetUserId` vivía solo dentro de `metadata` (JSONB), y las entradas `UPDATE_USER_PERMISSIONS` solo guardaban el payload enviado, nunca el estado previo. Se agregó una migración con columna `targetUserId` indexada (aplicada directamente contra la BD real, no vía `sequelize-cli`, por el desfase de migraciones ya documentado más abajo) y `metadata.previousValues` capturado antes de aplicar el cambio.
+  - Referencia backend: commit `00262eb`.
+  - Validado con tests nuevos y verificación en vivo contra la BD real: la fila de auditoría de una edición real trae `targetUserId` como columna consultable y `previousValues.firstName` con el nombre anterior junto a `changedFields.firstName` con el nuevo.
+- **Indicador de "esta es tu propia cuenta"**: `/admin/users` no distinguía visualmente la fila del propio admin — el único freno a intentar auto-gestionarse era un toast de error del backend tras el submit. Ahora se muestra un badge "Tú" y se deshabilitan editar/eliminar/cambiar estado/suspender/revocar-todas-las-sesiones sobre la propia fila, con tooltips explicando por qué.
+  - Referencia frontend: commit `f172eb4`.
+  - Validado en vivo: el árbol de accesibilidad confirma los botones realmente deshabilitados (no solo bloqueados por un toast) con el tooltip esperado.
+- **Self-service "cerrar sesión en otros dispositivos"**: `authService.revokeOtherSessions` existía completo sin ninguna ruta que lo expusiera. Ahora `POST /users/security/sessions/revoke-others` lo conecta, con botón en `/dashboard/security`.
+  - Referencia backend: commit `9b0452b`. Referencia frontend: commit `2e153d9`.
+  - Validado en vivo contra la BD real: con 21 sesiones activas acumuladas en la cuenta de prueba, el botón revocó todas menos la actual (activas 21 → 1) sin cerrar la sesión usada para hacer clic.
+- **Componente huérfano eliminado**: `UserSecurityModal.tsx` (wrapper sin uso real, confirmado por grep) — commit frontend `690060c`.
+- Pendiente, no resuelto y sin decisión tomada en esta sesión: reset de 2FA para un admin bloqueado (se dejó explícitamente sin tocar — ver auditoría, sección B.3) y las columnas legado `resetToken`/`resetTokenExpiresAt` (se decidió no tocar el schema por el mismo riesgo de desfase de migraciones).
 
 ### Rotación atómica de refresh tokens
 
