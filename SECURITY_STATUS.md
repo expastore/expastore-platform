@@ -6,6 +6,19 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Gestión de usuarios: guardrail de permisos roto para admins delegados + guard de último super_admin sin lock
+
+- Fecha: 2026-08-04.
+- Hallazgos de [docs/audits/2026-08-03-user-management-audit.md](docs/audits/2026-08-03-user-management-audit.md).
+- **Bug 1**: el formulario admin de usuarios siempre enviaba `adminRole`/`adminPermissions` explícitos (`null`/`[]`) incluso para usuarios comunes, y el backend interpretaba la sola presencia de esas claves (aunque fuera `null`) como "esta request toca el límite administrativo" — bloqueando a cualquier admin delegado (no `super_admin`) de crear o editar cualquier usuario, incluso cambiar un teléfono. Corregido comparando el cambio real contra el estado en BD en vez de la forma del payload (`admin-users.use-cases.ts`), con limpieza de payload en frontend como defensa adicional.
+  - Referencia backend: commits `d2c2dc1`, `0d68474`.
+  - Referencia frontend: commit `4f6f19a`.
+  - Validado con 14 tests nuevos (backend) y verificación en vivo contra el dev backend real: un admin delegado real (`role=admin`, `adminRole=custom`, módulo `users` asignado, no `super_admin`) puede editar un usuario común de punta a punta; intentos de promover a admin o colar cambios de permisos siguen bloqueados.
+- **Bug 2**: el guard de "no dejar el sistema sin ningún `super_admin` activo" (en `updateUser`, `toggleUserStatus`, `deleteUser`, `setUserSuspension`) hacía `count()` + `update()` sin transacción ni lock — condición de carrera latente entre dos operaciones concurrentes sobre dos `super_admin` distintos. Corregido envolviendo cada operación en una transacción con `SELECT ... FOR UPDATE` sobre las filas de `super_admin` activo antes de decidir, mismo patrón que `transfer-validation.service.ts`.
+  - Referencia backend: commit `0d68474`.
+  - Validado con tests que simulan la condición de carrera (llamadas secuenciales con conteo bloqueado decreciente) y confirman que como máximo una de dos operaciones concurrentes puede completarse.
+- Pendiente de esta misma auditoría, no resuelto todavía: notificación al usuario cuando un admin cambia sus datos, `audit_logs` sin snapshot antes/después ni `targetUserId` indexado, indicador visual de "esta es tu propia cuenta", y reset de 2FA para un admin bloqueado.
+
 ### Rotación atómica de refresh tokens
 
 - Fecha: 2026-07-13.
