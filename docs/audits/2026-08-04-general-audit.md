@@ -414,3 +414,9 @@ Evidencia de cierre:
 - Google Chrome real: superficies administrativas afectadas accesibles y funcionales; las 15 tarifas visibles mostraron valores monetarios numéricos, sin `$N/A`.
 
 Riesgos residuales reales, fuera de este ciclo: reconciliar los dos mecanismos/ledgers de migración; validar SMTP/IMAP y Cloudinary contra servicios descartables; ejecutar restore fail-closed sobre PostgreSQL desechable; y decidir por separado refactors estructurales mayores como cola durable de agentes, doble fuente CMS, tracking simulado y contrato de pickup. No se hizo push ni se actuó sobre producción.
+
+## Nota de estado posterior — 2026-08-05
+
+Esta auditoría conserva la fotografía y los riesgos que existían el 2026-08-04. El estado vigente cambió después de su cierre: el commit backend `03fb92f` unificó el ledger de migraciones con respaldo previo, convirtió PostgreSQL en fuente durable de la cola de agentes, dejó `site_pages` como fuente CMS canónica, separó las fronteras restantes de doble sanitización y normalizó el contrato de pickup; el commit frontend `404ba7f` adoptó ese contrato.
+
+Las verificaciones externas de SMTP/IMAP, Cloudinary, restore y tracking no se declaran ejecutadas: quedaron preparadas mediante harnesses opt-in y continúan pendientes de recursos descartables reales. Véanse el [estado de seguridad vigente](../../SECURITY_STATUS.md), el [plan de consolidación](../plans/2026-08-05-platform-consolidation-batch.md) y el [runbook de integraciones externas](../operations/external-integration-verification.md).

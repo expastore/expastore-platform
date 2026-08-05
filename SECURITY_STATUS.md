@@ -1,6 +1,6 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-08-04
+Fecha de actualización: 2026-08-05
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
@@ -111,6 +111,15 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - También se cerraron las carreras de promociones, aprobaciones, proveedores de email, CMS, shipping, direcciones, backups y votos útiles, junto con el ciclo de vida de media y los fallos engañosos de reportes. La suite completa aprobó 135 suites y 685 tests.
 - La lógica de threading está cubierta por pruebas. La validación SMTP/IMAP de extremo a extremo continúa pendiente porque requiere un relay y buzones descartables reales.
 
+### Consolidación de sanitización y mecanismo de migraciones
+
+- Fecha: 2026-08-05.
+- Las rutas de popups, métodos de pago, moderación de reseñas y settings con normalizador de dominio dejaron de recibir la reescritura global del body. La idempotencia y las fronteras están cubiertas por regresiones.
+- Umzug y `sequelize_meta` son el único mecanismo y ledger soportados. Se retiraron `sequelize-cli`, `.sequelizerc` y la configuración CLI; la reconciliación copió el historial faltante y archivó `"SequelizeMeta"` como `sequelize_meta_legacy_archive_20260805`.
+- Antes de migrar se creó un dump SQL de desarrollo de 11.805.280 bytes con SHA-256 `b368e3e7d8ffa8c4ffe379582697a07be500c98779848caf240c6b5b29664db6`. La verificación posterior confirmó 160 registros canónicos y 110 archivados.
+- Referencia backend: commit `03fb92f`.
+- Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
+
 ## Pendiente
 
 ### Auditoría externa de dependencias backend
@@ -121,28 +130,6 @@ El backend no ha sido validado contra el servicio externo de auditoría npm en e
 
 `release-readiness-check.ts` valida condiciones locales y estructurales, pero no ejecuta una comprobación completa contra el despliegue productivo real. Mantener una validación post-deploy autenticada y separada.
 
-### Mismo patrón de doble sanitización en otros módulos
-
-El patrón de “middleware global reescribe texto, luego el servicio de dominio vuelve a procesarlo” también afecta, con distinto grado de severidad, a:
-
-- popups (`title`, `message`, `buttonText`);
-- payment-methods (descripción e instrucciones);
-- moderación de reseñas (respuestas y motivos);
-- admin/settings legado (`update-settings.use-case`).
-
-blog-posts recibió el rediseño completo el 2026-07-28 (ver “Resuelto” arriba, commit `aa63830`) y sale de esta lista.
-
-La idempotencia global de `sanitizeString` (`564a4a8`) actúa como red de seguridad para todos los módulos restantes: detiene el crecimiento de entidades si se guarda repetidamente. Sin embargo, ninguno recibió todavía el rediseño completo —separación de normalización de almacenamiento y escape de salida— aplicado a settings/pages y blog-posts. Queda pendiente revisar módulo por módulo, priorizando por riesgo de negocio.
-
 ### Integración SMTP real
 
-La integración usa `nodemailer` v9 en runtime mientras `@types/nodemailer` permanece en v6 y el paquete se carga con `require()`. Falta validar STARTTLS y autenticación contra un relay SMTP real antes de considerar cerrada esta verificación.
-
-### Desfase entre migraciones aplicadas y estado real de schema
-
-- Descubierto el 2026-07-30; diagnosticado a fondo el 2026-08-04. Sigue pendiente de corrección.
-- Existen **dos ledgers distintos en la misma BD**: `sequelize-cli` consulta `"SequelizeMeta"` (110 filas) y el runtime Umzug consulta `sequelize_meta` (151 filas). El primero reporta 41 migraciones `down`; el segundo reporta 0 pendientes.
-- También existen dos árboles: `.sequelizerc` apunta a `dist/database/migrations`, mientras el servidor ejecuta desde `src/database/migrations`. En la verificación, `dist` tenía 151 archivos y `src` 152; la migración más nueva de `audit_logs` ni siquiera era visible para el CLI.
-- El mecanismo real del servidor es Umzug en startup (`src/server.ts` → `runMigrations`) y usa el ledger lowercase. En desarrollo, `USE_SYNC_IN_DEV` no estaba habilitado; no se estaba usando `sequelize.sync` como mecanismo efectivo.
-- Riesgo concreto: ejecutar `sequelize-cli db:migrate` contra esta BD intentaría reaplicar 41 migraciones ya registradas por el runtime en el otro ledger. Varias no son universalmente idempotentes y el glob incluye el antecedente operativo destructivo `run-shipping-migration.js`. Ejecutar el CLI sin build previo también omite migraciones nuevas.
-- Pendiente: declarar un solo mecanismo/ledger canónico, bloquear o retirar el camino alterno, reconciliar ambos metadatos de forma auditada y exigir build antes de cualquier operación basada en `dist`. No ejecutar una migración automática para “arreglar” esto sin plan de recuperación. Evidencia completa en [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
+La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. El mismo criterio aplica a los harnesses preparados para Cloudinary, restore y tracking.
