@@ -146,3 +146,25 @@ Pruebas:
 7. Raíz: sincronización final de auditoría/seguridad con commits y verificaciones.
 
 No se hará push; el handoff final incluirá los hashes locales y cualquier validación que requiera infraestructura desechable externa.
+
+## Cierre de ejecución — 2026-08-04
+
+Estado: completadas las cinco fases P0.
+
+- Inventario: variante y agregado padre se actualizan dentro de la misma transacción; backorder registra consumo y puede quedar negativo. Migración de reparación aplicada en desarrollo.
+- Garantías: creación y transiciones admin serializadas con locks; `approved` permanece activo; índice parcial único aplicado.
+- Delivery PIN: retirada la mutación legacy que consumía el PIN sin completar la entrega; queda un solo flujo transaccional canónico.
+- Cupones: retirados los writers duplicados; checkout es el escritor autoritativo, cancelación libera el uso exacto y existe unicidad por cupón/orden.
+- Backups: restore fail-closed, transaccional, con mutex, bloqueo temporal de tráfico y verificación posterior del schema.
+
+Verificación completada:
+
+- Backend: arquitectura, typecheck, schema, OpenAPI, build y suite completa: 118 suites / 644 tests aprobados.
+- Frontend: typecheck, arquitectura, lint estricto y build aprobados.
+- Base de desarrollo: 0 productos con deriva de stock, 0 cupones con contador divergente y ambos índices únicos presentes en el schema; migraciones registradas en el ledger runtime `sequelize_meta`.
+- Chrome real: productos, garantías, entregas, cupones y backups cargaron sin alertas ni estados de error. No se ejecutó restore sobre la base compartida.
+
+Commits locales, sin push:
+
+- Backend: `8843e1a` (`fix(critical): harden commerce and recovery workflows`).
+- Frontend: `1834ba5` (`fix(api): remove legacy mutation clients`).

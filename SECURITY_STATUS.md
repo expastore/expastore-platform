@@ -6,6 +6,15 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Flujos críticos de comercio y restauración endurecidos
+
+- Fecha: 2026-08-04.
+- Cierra los cinco hallazgos P0 de la [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md): consistencia de inventario con variantes/backorder, carreras del ciclo de garantías, Delivery PIN legacy, writer duplicado de cupones y restore parcial de backups.
+- Inventario, garantía, entrega y cupón ahora preservan sus invariantes en transacciones y locks; las invariantes de garantía activa y uso único por cupón/orden tienen además índices únicos en PostgreSQL.
+- Restore ejecuta `psql` con stop-on-error y transacción única, bloquea tráfico nuevo mientras está activo, rechaza concurrencia y verifica tablas críticas antes de reportar éxito.
+- Referencia backend: commit `8843e1a`. Referencia frontend: commit `1834ba5`.
+- Validado con suite backend completa (118 suites, 644 tests), checks de arquitectura/tipado/schema/OpenAPI/build, checks completos de frontend y smoke test en Chrome real.
+
 ### Gestión de usuarios: guardrail de permisos roto para admins delegados + guard de último super_admin sin lock
 
 - Fecha: 2026-08-04.

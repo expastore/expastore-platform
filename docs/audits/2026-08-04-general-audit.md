@@ -382,3 +382,22 @@ Las siguientes reproducciones requieren fixtures descartables o BD efímera y no
 7. Provider activations concurrentes sobre configs de prueba.
 
 La ausencia de estas reproducciones mutantes está indicada explícitamente para no convertir datos de desarrollo potencialmente reales en fixtures sin autorización.
+
+## Remediación P0 ejecutada — 2026-08-04
+
+Los cinco hallazgos P0 quedaron corregidos y cubiertos por pruebas de regresión:
+
+1. Inventario de variantes y stock padre sincronizados transaccionalmente; backorder registra stock negativo en lugar de omitir el consumo.
+2. Garantías serializadas bajo lock, con `approved` considerado activo e índice parcial único por item comprado.
+3. Eliminado el endpoint legacy de Delivery PIN; la entrega solo se confirma mediante el caso de uso atómico que actualiza PIN, orden e historial.
+4. Eliminados los writers duplicados de cupones; checkout conserva autoridad sobre el cálculo y la cancelación libera el uso exacto, con unicidad `(coupon_id, order_id)`.
+5. Restore de backups configurado fail-closed, con una sola transacción, mutex, mantenimiento HTTP y verificación post-restore.
+
+Evidencia de cierre:
+
+- Backend `8843e1a`: 118 suites y 644 tests aprobados; arquitectura, typecheck, schema, OpenAPI y build aprobados.
+- Frontend `1834ba5`: typecheck, arquitectura, lint estricto y build aprobados.
+- Migraciones P0 aplicadas en desarrollo mediante el mecanismo runtime Umzug (`sequelize_meta`); 0 derivas de stock y de contador de cupones, con índices únicos presentes.
+- Chrome real sin errores visibles en productos, garantías, entregas, cupones y backups. La restauración destructiva no se ejecutó sobre la base compartida.
+
+Riesgo residual deliberado: falta ejecutar un restore con SQL inválido sobre PostgreSQL desechable. La semántica fail-closed está cubierta por pruebas automatizadas, pero no se simuló una restauración destructiva sobre la BD compartida.
