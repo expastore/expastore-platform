@@ -1,6 +1,6 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-07-28
+Fecha de actualización: 2026-08-04
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
@@ -121,10 +121,27 @@ La idempotencia global de `sanitizeString` (`564a4a8`) actúa como red de seguri
 
 La integración usa `nodemailer` v9 en runtime mientras `@types/nodemailer` permanece en v6 y el paquete se carga con `require()`. Falta validar STARTTLS y autenticación contra un relay SMTP real antes de considerar cerrada esta verificación.
 
+### Deep health público expone diagnóstico interno
+
+- Fecha: 2026-08-04.
+- `GET /health/deep` está expuesto sin autenticación ni rate limiter específico y ejecuta consultas de base, migraciones, schema e integraciones por request.
+- Verificación en vivo contra desarrollo: la respuesta reveló nombres de tablas/columnas y qué integraciones estaban o no configuradas. También devolvió `schema.ok: true` aunque el detalle contenía dos checks fallidos de severidad warning, por lo que el agregado puede inducir a error.
+- Riesgo: facilita reconocimiento de infraestructura y ofrece un vector de carga sobre PostgreSQL; además un monitor puede interpretar como sano un diagnóstico internamente degradado.
+- Pendiente: dejar el health público en una respuesta mínima y mover el diagnóstico profundo a una superficie autenticada/interna con cache y límite de frecuencia. Ver [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
+
+### Correlación y pertenencia de respuestas inbound de soporte
+
+- Fecha: 2026-08-04.
+- El correo saliente de `respondToTicket` no envía `In-Reply-To`/`References`; el identificador del proveedor se guarda en `EmailLog`, pero el inbound busca solo contra `SupportTicket.threadIdentifier`.
+- Si inbound encuentra un identificador correlacionable, adjunta/reabre el ticket sin comprobar que el remitente coincida con el cliente/usuario propietario del hilo.
+- Riesgo: respuestas legítimas pueden fragmentarse en tickets nuevos y un remitente con headers correlacionables puede insertar contenido o cambiar el estado de un ticket ajeno.
+- Pendiente: correlación canónica contra mensajes salientes, verificación de pertenencia del remitente y prueba SMTP/IMAP de extremo a extremo con cuentas descartables. Ver [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
+
 ### Desfase entre migraciones aplicadas y estado real de schema
 
-- Fecha: 2026-07-30.
-- `npx sequelize-cli db:migrate:status` reporta la mayoría de migraciones como no aplicadas, mientras el servidor real corre `src/` vía `ts-node` contra `dist/` desactualizado.
-- Riesgo: cualquier intento futuro de correr `sequelize-cli db:migrate` podría reintentar migraciones de schema ya aplicadas de facto, potencialmente rompiendo el schema real.
-- No investigado a fondo ni corregido — descubierto incidentalmente al aplicar la corrección de datos del bug de payment-methods `type` (`554656b`), que se aplicó directamente contra la conexión real en vez de vía CLI para evitar este riesgo.
-- Requiere investigación dedicada: confirmar si `dist/` debe reconstruirse, si la tabla `SequelizeMeta` está desincronizada del estado real, o si el proyecto simplemente no usa `sequelize-cli` como mecanismo real de despliegue de schema (y en ese caso, documentar cuál es el mecanismo real).
+- Descubierto el 2026-07-30; diagnosticado a fondo el 2026-08-04. Sigue pendiente de corrección.
+- Existen **dos ledgers distintos en la misma BD**: `sequelize-cli` consulta `"SequelizeMeta"` (110 filas) y el runtime Umzug consulta `sequelize_meta` (151 filas). El primero reporta 41 migraciones `down`; el segundo reporta 0 pendientes.
+- También existen dos árboles: `.sequelizerc` apunta a `dist/database/migrations`, mientras el servidor ejecuta desde `src/database/migrations`. En la verificación, `dist` tenía 151 archivos y `src` 152; la migración más nueva de `audit_logs` ni siquiera era visible para el CLI.
+- El mecanismo real del servidor es Umzug en startup (`src/server.ts` → `runMigrations`) y usa el ledger lowercase. En desarrollo, `USE_SYNC_IN_DEV` no estaba habilitado; no se estaba usando `sequelize.sync` como mecanismo efectivo.
+- Riesgo concreto: ejecutar `sequelize-cli db:migrate` contra esta BD intentaría reaplicar 41 migraciones ya registradas por el runtime en el otro ledger. Varias no son universalmente idempotentes y el glob incluye el antecedente operativo destructivo `run-shipping-migration.js`. Ejecutar el CLI sin build previo también omite migraciones nuevas.
+- Pendiente: declarar un solo mecanismo/ledger canónico, bloquear o retirar el camino alterno, reconciliar ambos metadatos de forma auditada y exigir build antes de cualquier operación basada en `dist`. No ejecutar una migración automática para “arreglar” esto sin plan de recuperación. Evidencia completa en [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
