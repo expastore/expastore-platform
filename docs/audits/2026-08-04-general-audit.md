@@ -401,3 +401,16 @@ Evidencia de cierre:
 - Chrome real sin errores visibles en productos, garantías, entregas, cupones y backups. La restauración destructiva no se ejecutó sobre la base compartida.
 
 Riesgo residual deliberado: falta ejecutar un restore con SQL inválido sobre PostgreSQL desechable. La semántica fail-closed está cubierta por pruebas automatizadas, pero no se simuló una restauración destructiva sobre la BD compartida.
+
+## Remediación de hallazgos restantes ejecutada — 2026-08-05
+
+Los hallazgos P1, P2 y P3 confirmados en esta auditoría quedaron remediados en backend y frontend. El ciclo cubrió integridad concurrente de promociones y operaciones administrativas, aislamiento de hilos de soporte, atomicidad CMS, cobertura mínima de logística, protección del diagnóstico profundo, fallos honestos de reportes, conservación de wishlist, voto útil por usuario, ciclo seguro de media, semántica de conversiones, defaults de direcciones, colisiones de backups y eliminación de superficies duplicadas.
+
+Evidencia de cierre:
+
+- Backend: commits `0bf31a7` a `f9b0ea9`; arquitectura, typecheck, schema, OpenAPI y build aprobados; **135 suites y 685 tests aprobados**.
+- Frontend: commits `38a372c`, `25c90ff`, `a398bcf` y `018b9f7`; arquitectura, typecheck, lint estricto y build aprobados.
+- Migraciones runtime `20260804000001` a `20260804000008` aplicadas y verificadas en el ledger canónico lowercase `sequelize_meta`.
+- Google Chrome real: superficies administrativas afectadas accesibles y funcionales; las 15 tarifas visibles mostraron valores monetarios numéricos, sin `$N/A`.
+
+Riesgos residuales reales, fuera de este ciclo: reconciliar los dos mecanismos/ledgers de migración; validar SMTP/IMAP y Cloudinary contra servicios descartables; ejecutar restore fail-closed sobre PostgreSQL desechable; y decidir por separado refactors estructurales mayores como cola durable de agentes, doble fuente CMS, tracking simulado y contrato de pickup. No se hizo push ni se actuó sobre producción.

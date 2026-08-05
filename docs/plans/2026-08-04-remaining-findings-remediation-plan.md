@@ -77,3 +77,24 @@ Para cada fase:
 - Google Chrome real: promociones, agentes, email/soporte, CMS, shipping, health/admin, reportes, wishlist, reviews, media y popups según las superficies modificadas.
 - Cerrar Chrome y servidores temporales.
 - Commits locales por repositorio; no hacer push.
+
+## Cierre de ejecución — 2026-08-05
+
+Las siete fases se completaron. Se corrigieron los hallazgos P1, P2 y P3 confirmados sin ampliar el alcance a refactorizaciones estructurales grandes.
+
+Resultados principales:
+
+- Promociones, aprobaciones administrativas, proveedores de email, soporte inbound, CMS, logística, health profundo, reportes, wishlist, reviews, media, popups, direcciones, backups y contratos duplicados quedaron corregidos y cubiertos por regresiones.
+- Se aplicaron y verificaron las migraciones runtime `20260804000001` a `20260804000008`, incluidos los índices parciales, la tabla de votos útiles y el trigger de solapamiento de provincias.
+- Backend: arquitectura, typecheck, schema, sincronización/lint de OpenAPI y build aprobados; suite completa con **135 suites y 685 tests aprobados**.
+- Frontend: arquitectura, typecheck, lint estricto y build aprobados.
+- Google Chrome: se validaron las superficies administrativas de promociones, agentes, email/soporte, contenido, reportes, reviews, popups, backups y tarifas de envío. Las 15 tarifas visibles se mostraron con importes numéricos y sin `$N/A`.
+- Chrome y los servidores temporales se cerraron al terminar.
+
+Commits locales de referencia:
+
+- Backend: `0bf31a7` a `f9b0ea9` (14 commits de corrección, migración y pruebas).
+- Frontend: `38a372c`, `25c90ff`, `a398bcf` y `018b9f7`.
+- Documentación inicial del plan: `e5c265c`.
+
+No se hizo push ni se modificó producción. Permanecen fuera de este ciclo las verificaciones que requieren infraestructura externa o destructiva: round-trip SMTP/IMAP real, ciclo Cloudinary real y restore sobre PostgreSQL descartable. También permanece la deuda arquitectónica documentada de los dos ledgers de migraciones.

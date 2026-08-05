@@ -103,6 +103,14 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - La configuración productiva exige verificación TLS estricta para PostgreSQL.
 - Referencia backend: commit `6835939`.
 
+### Cierre de hallazgos de seguridad y concurrencia de la auditoría general
+
+- Fecha: 2026-08-05.
+- El diagnóstico profundo dejó de ser público: la superficie detallada está protegida bajo administración y su estado agregado refleja correctamente los checks degradados. Referencia backend: commit `655cb1f`.
+- El soporte inbound ahora correlaciona contra mensajes salientes, valida pertenencia del remitente y el outbound emite headers de respuesta. Referencia backend: commit `21d0808`.
+- También se cerraron las carreras de promociones, aprobaciones, proveedores de email, CMS, shipping, direcciones, backups y votos útiles, junto con el ciclo de vida de media y los fallos engañosos de reportes. La suite completa aprobó 135 suites y 685 tests.
+- La lógica de threading está cubierta por pruebas. La validación SMTP/IMAP de extremo a extremo continúa pendiente porque requiere un relay y buzones descartables reales.
+
 ## Pendiente
 
 ### Auditoría externa de dependencias backend
@@ -129,22 +137,6 @@ La idempotencia global de `sanitizeString` (`564a4a8`) actúa como red de seguri
 ### Integración SMTP real
 
 La integración usa `nodemailer` v9 en runtime mientras `@types/nodemailer` permanece en v6 y el paquete se carga con `require()`. Falta validar STARTTLS y autenticación contra un relay SMTP real antes de considerar cerrada esta verificación.
-
-### Deep health público expone diagnóstico interno
-
-- Fecha: 2026-08-04.
-- `GET /health/deep` está expuesto sin autenticación ni rate limiter específico y ejecuta consultas de base, migraciones, schema e integraciones por request.
-- Verificación en vivo contra desarrollo: la respuesta reveló nombres de tablas/columnas y qué integraciones estaban o no configuradas. También devolvió `schema.ok: true` aunque el detalle contenía dos checks fallidos de severidad warning, por lo que el agregado puede inducir a error.
-- Riesgo: facilita reconocimiento de infraestructura y ofrece un vector de carga sobre PostgreSQL; además un monitor puede interpretar como sano un diagnóstico internamente degradado.
-- Pendiente: dejar el health público en una respuesta mínima y mover el diagnóstico profundo a una superficie autenticada/interna con cache y límite de frecuencia. Ver [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
-
-### Correlación y pertenencia de respuestas inbound de soporte
-
-- Fecha: 2026-08-04.
-- El correo saliente de `respondToTicket` no envía `In-Reply-To`/`References`; el identificador del proveedor se guarda en `EmailLog`, pero el inbound busca solo contra `SupportTicket.threadIdentifier`.
-- Si inbound encuentra un identificador correlacionable, adjunta/reabre el ticket sin comprobar que el remitente coincida con el cliente/usuario propietario del hilo.
-- Riesgo: respuestas legítimas pueden fragmentarse en tickets nuevos y un remitente con headers correlacionables puede insertar contenido o cambiar el estado de un ticket ajeno.
-- Pendiente: correlación canónica contra mensajes salientes, verificación de pertenencia del remitente y prueba SMTP/IMAP de extremo a extremo con cuentas descartables. Ver [auditoría general 2026-08-04](docs/audits/2026-08-04-general-audit.md).
 
 ### Desfase entre migraciones aplicadas y estado real de schema
 
