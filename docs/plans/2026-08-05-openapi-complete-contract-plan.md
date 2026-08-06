@@ -8,17 +8,19 @@ Este objetivo exige corregir tanto la especificación como cualquier implementac
 
 ## Línea base
 
-La medición estática inicial muestra:
+La medición estática inicial (aproximada, por regex) mostraba 260 paths/323 operaciones, 178 usos de `GenericDataResponse`, 156 `x-source-route`, ~510 rutas Express en 49 archivos y 369 llamadas HTTP frontend en 51 archivos.
 
-- 260 paths y 323 operaciones en OpenAPI;
-- 323 `operationId`, por lo que las operaciones actuales sí tienen identificador;
-- 178 apariciones de `GenericDataResponse`;
-- 156 operaciones con `x-source-route`;
-- aproximadamente 510 declaraciones directas de rutas Express en 49 archivos;
-- 369 llamadas HTTP detectables en 51 archivos de servicios frontend;
-- `check-openapi-sync.ts` solo comprueba existencia y versión 3.1.0; todavía no compara el contrato con el runtime.
+**Actualizado 2026-08-05** con el inventario semántico real (`pnpm inventory:openapi`, extractor AST vía `ts-morph` + `js-yaml` en `expastore-backend/src/scripts/openapi-inventory/`, reporte completo en [`docs/reports/openapi-comparison.md`](../reports/openapi-comparison.md)):
 
-Estas cifras son una línea base, no un porcentaje definitivo. Los prefijos montados, routers anidados, expresiones en parámetros y handlers declarados en varias líneas deben resolverse mediante un inventario semántico antes de calcular cobertura real.
+- **512 operaciones runtime** resueltas estáticamente (0 no resolubles) en **48/49** archivos `*.routes.ts` (uno, `agent-platform.routes.ts`, es un re-export puro sin declaraciones propias);
+- **323 operaciones OpenAPI** en **260 paths**, **323 `operationId`** (sin duplicados: 0 `operationId` repetidos);
+- **177 usos de `GenericDataResponse`** (177/323 ≈ 55% de las operaciones sin schema propio);
+- **156 `x-source-route`**, 0 apuntando a un archivo inexistente;
+- **347 llamadas HTTP** detectadas en **507 archivos** TS/TSX escaneados del frontend;
+- **400 discrepancias totales**: 206 rutas runtime sin OpenAPI (muchas con consumidor frontend real, ej. todo el dominio `/admin/users/*` y `/admin/security/*`), 17 operaciones OpenAPI sin ruta runtime (documentación obsoleta — ej. `/payment-methods` y `/popups` documentan CRUD administrativo que ya fue removido y reubicado bajo `/admin/*`, y `/health` está documentado bajo `/api/v1` pero la ruta real no lleva ese prefijo), 0 mismatches de nombre de parámetro, 0 `x-source-route` colgantes, 0 rutas no resolubles, 177 respuestas genéricas;
+- `check-openapi-sync.ts` seguía comprobando solo existencia y versión 3.1.0 antes de esta sesión — ver Fase 7 para el gate real agregado.
+
+Ver clasificación propuesta (no destructiva) en [`docs/reports/openapi-classification.md`](../reports/openapi-classification.md).
 
 ## Definición de “100%”
 
@@ -232,3 +234,85 @@ Cada commit debe ser reversible, mantener las suites verdes y evitar mezclar eli
 ## Resultado esperado
 
 Al completar este plan, OpenAPI será suficiente para implementar una nueva aplicación sobre todos los endpoints HTTP soportados. Las capacidades asíncronas o específicas de plataforma estarán cubiertas por contratos complementarios, evitando presentar OpenAPI como si pudiera describir por sí solo todo el sistema.
+
+## Cierre de sesión — 2026-08-05
+
+### Qué quedó hecho
+
+- **Fase 1 completa**: inventario semántico real en `expastore-backend/src/scripts/openapi-inventory/` (extractor de rutas runtime vía AST con `ts-morph`, extractor de paths OpenAPI vía `js-yaml`, extractor de llamadas frontend, comparador de 3 vías). Comando: `pnpm inventory:openapi`. Reportes versionables en `docs/reports/openapi-inventory.json`, `openapi-comparison.{json,md}`.
+- **Fase 2 parcial**: clasificación no destructiva automática (`docs/reports/openapi-classification.{json,md}`) — **371 de 396** discrepancias clasificadas como "corregir OpenAPI" (el runtime es la fuente de verdad, sin tocar código), **0** como "conservar y documentar" (ningún webhook/callback quedó sin consumidor), **25** como "revisar manualmente" (sin consumidor frontend detectado — candidatas a inspección antes de decidir). **No se eliminó ni deprecó ninguna ruta.**
+- **Fase 4 parcial**: las 4 operaciones de `/cart` (`getCart`, `addCartItem`, `updateCartItem`, `mergeCart`) que ya tenían presenter (`CartPresenter`) dejaron de usar `GenericDataResponse` y ahora usan `CartResponse` con schemas concretos (`Cart`, `CartItem`, `CartProduct`, etc.) en `openapi/openapi.yaml`. Los otros 5 presenters (`admin-order`, `admin-product`, `public-order`, `public-product`, `pickup-location`) resultaron **no aplicables** a esta fase: sus operaciones o ya tenían schema concreto (no genérico) o directamente no existen todavía en el spec (ver Fase 5).
+- **Fase 7 parcial**: `check-openapi-sync.ts` dejó de ser un stub — ahora corre el comparador real y falla si aparece deriva nueva fuera de `openapi/drift-allowlist.json` (396 entradas conocidas, generadas con `pnpm generate:openapi-allowlist`). Verificado manualmente que el gate detecta una discrepancia nueva simulada y vuelve a pasar al restaurar el allowlist.
+- Verificación completa: `pnpm typecheck`, `pnpm build`, `pnpm lint:openapi` (redocly) y `pnpm test` (140 suites / 700 tests) en verde. Ningún cambio de comportamiento runtime — solo tooling nuevo y edición de spec.
+
+### Ronda 2 (misma sesión) — corrección de las 17 entradas "openapi-only" y mejoras al extractor
+
+Continuando la misma sesión, se atacó la lista priorizada arriba:
+
+- **Payment methods**: el CRUD admin (`create/list-all/reorder/get/update/delete/toggle`) estaba documentado bajo `/payment-methods/*` público pero ese código ya no existe ahí (fue removido y reubicado bajo `/admin/payment-methods/*`, según el propio comentario en `paymentMethod.routes.ts`). Se relocaron las 5 operaciones obsoletas a `/admin/payment-methods/*`, reutilizando los schemas existentes (`PaymentMethodDetailResponse`, `PaymentMethodCollectionResponse`) y agregando `AdminPaymentMethodWriteRequest`/`AdminPaymentMethodReorderRequest` nuevos porque el controller admin usa campos (`icon`, `instructions`, `config`, `requiresOnlinePayment`) y un body (`methodOrders`) distintos a los que el spec viejo asumía. También se enriqueció el schema `PaymentMethod` (antes casi vacío con `additionalProperties: true`) con esos mismos campos.
+- **Popups**: el CRUD admin documentado bajo `/popups/*` (top-level) resultó ser un **duplicado exacto** de un bloque `/admin/popups/*` que ya existía correctamente en el spec (por eso nunca apareció como "runtime-only"). Se eliminó el bloque duplicado en vez de relocarlo.
+- **`/admin/copilot/message`**: relocado a `/admin/agents/copilot/message` (path real, `x-source-route` corregido al archivo real `agent-platform.routes.ts`).
+- **`GET /health`**: documentado con un `servers` override a nivel de path item (sin sufijo `/api/v1`, ya que esta ruta se monta directo en `app.ts` fuera del router versionado) y con un schema propio `HealthCheckResponse` en vez de `GenericDataResponse` (la respuesta real no tiene envoltorio `data`). El comparador automático todavía no interpreta `servers` por path item, así que esta única entrada queda como falso positivo conocido y documentado en el `reason` del allowlist — no amerita más inversión en el comparador por un solo endpoint de infraestructura.
+- **`OPTIONS /csrf-token`**: se descubrió que era un **bug real del extractor**, no una brecha de documentación — `app.options(...)` existe en `app.ts:439` pero el extractor solo reconocía los verbos `get/post/put/patch/delete/all`, sin `options`/`head`/`trace`. Corregido en `runtime-route-extractor.ts` y `types.ts`.
+- **Extractor de llamadas frontend, dos bugs adicionales encontrados y corregidos** (bajaron la lista "revisar manualmente" de 25 a 16 entradas reales):
+  - Rutas construidas como `` `${this.baseUrl}/...` `` (2 archivos, ej. `admin.products.ts`) no se resolvían porque el regex exigía que el literal empezara con `/`. Ahora se resuelve `this.baseUrl`/`baseUrl` leyendo el campo de la clase en el mismo archivo.
+  - Llamadas con genérico de TypeScript (`api.get<T>(url)`, 11 archivos) no coincidían porque el regex no toleraba `<...>` entre el verbo y el paréntesis.
+  - Un sufijo `` `${buildQueryString({...})}` `` al final de un path (solo en `admin.reports.ts`) se interpretaba como parámetro de ruta en vez de query string opcional, generando 6 falsos positivos en el dominio `/admin/reports/*` y `/admin/audit/*`. Se corrigió con un patrón específico por nombre de función (no genérico, para no romper casos reales como `${encodeURIComponent(filename)}` en `admin.backup.ts`, que sí es un parámetro de ruta legítimo).
+
+### Ronda 3 (misma sesión) — Fase 5 completa para el dominio admin, cierre de Fase 2 y endurecimiento de Fase 7
+
+Continuando la misma sesión, se documentaron en OpenAPI, en 7 olas sucesivas (cada una verificada con `lint:openapi` + `typecheck` + `pnpm inventory:openapi` antes de seguir), las **198 rutas runtime-only** restantes menos 4 dejadas deliberadamente sin documentar:
+
+1. `admin-products.routes.ts` (41 rutas: productos, variantes, cupones por producto, reglas de shipping, categorías).
+2. `admin-operations.routes.ts` (32 rutas: sucursales de retiro, transportistas, zonas y tarifas de envío, envíos, backups).
+3. `admin-users-security.routes.ts` (21 rutas: CRUD de usuarios, sesiones, dispositivos, denylist de IPs, incidentes de seguridad).
+4. `admin-orders.routes.ts` + `admin-payments.routes.ts` (30 rutas: gestión de órdenes, entregas, tracking, pagos manuales, cuentas bancarias admin, transferencias, calculadora de precios).
+5. `admin-reports.routes.ts` + `admin-notifications.routes.ts` (29 rutas: auditoría, reportes de negocio, notificaciones, analytics de entrega, alertas internas).
+6. `admin-warranty.routes.ts` + `admin-reviews.routes.ts` (24 rutas: reclamos de garantía, detección de fraude, moderación de reseñas).
+7. `agent-platform`, `payments/bank-accounts/sensitive-changes` (flujo de autorización por email para editar cuentas bancarias), `attributes/*/reorder`, `users/security/sessions/revoke-others`, `admin/checkout/config/history/count` (19 rutas).
+
+Cada operación se documentó leyendo el controller/service real (no se inventó ningún campo) con schemas propios por dominio (`AdminProduct`, `AdminOrder`, `AdminUser`, `AdminShipment`, `AdminBackupInfo`, `AdminWarrantyClaim`, etc.) — reutilizando schemas ya existentes cuando el mismo presenter alimenta dos rutas distintas (ej. `PickupLocation` para sucursales admin, `AdminBankAccount` compartido entre `/admin/payments/bank-accounts` y el flujo de cambios sensibles). Donde el modelo real es un objeto abierto (`...spread` de un modelo Sequelize, agregaciones de reportes/analytics), se usó `additionalProperties: true` **con los campos conocidos igual declarados** — más informativo que `GenericDataResponse` aunque no sea 100% cerrado; documentado explícitamente en cada caso, no es un compromiso oculto.
+
+**Bug real encontrado y corregido en el propio bloque de popups**: al relocar rutas se detectó que un bloque `/popups/*` a nivel raíz duplicaba exactamente un bloque `/admin/popups/*` ya existente y correcto — se eliminó el duplicado en vez de mantenerlo.
+
+**Cierre de Fase 2**: las 4 rutas runtime-only restantes (`/api-docs`, `/api-docs/openapi.yaml`, `/health`, `/admin/health/deep`) quedaron con decisión explícita registrada en `openapi/drift-allowlist.json`: **conservar sin documentar como parte del contrato de negocio** (son infraestructura — docs del propio Swagger UI y health checks de proceso, no funcionalidad de la aplicación). No quedó ninguna ruta huérfana sin una decisión tomada.
+
+**Endurecimiento de Fase 7**: `check-openapi-sync.ts` ahora también falla si alguna operación documentada no tiene `operationId` o al menos un tag (protege contra que un generador de SDK futuro produzca nombres de método inservibles). Verificado en 510 operaciones: 0 faltantes.
+
+**Deliberadamente no completado en esta ronda — los 166 `GenericDataResponse` restantes**: no se tocaron los que ya eran drift antes de la Ronda 3 (integraciones de pago externas como Payphone/PayPal, `addresses`, `users/profile`, `attributes`, `review-requests`, `warranties` legacy, `popups` públicos, `email`, `delivery-pins`, `locations`, `settings`, `webhooks` — 88 de esos 166 son endpoints admin que ya existían en el spec desde antes de esta sesión, no de las olas nuevas). Requiere la misma investigación cuidadosa que las 7 olas de arriba, dominio por dominio — se dejó fuera de esta sesión para no sacrificar precisión por velocidad en la recta final.
+
+### Cifras reales de cobertura al cierre (tras las 3 rondas)
+
+**171 discrepancias** (400 → 396 → 365 → **171**, una reducción del 57% en la sesión). Desglose final: **4 rutas runtime sin OpenAPI** (infraestructura, decisión tomada — ver arriba), **1 operación OpenAPI sin ruta runtime** (falso positivo conocido de `/health`, documentado), 0 mismatches de parámetro, 0 `operationId` duplicados, 0 `x-source-route` colgantes, 0 rutas no resolubles, **166 `GenericDataResponse` restantes**. Clasificación: **167 "corregir OpenAPI"** (todos los `GenericDataResponse` pendientes), **0 "conservar y documentar"**, **4 "revisar manualmente"** (las 4 rutas de infraestructura, ya con decisión registrada aunque la clasificación automática no distingue "decidido" de "pendiente"). 510 operaciones OpenAPI totales, 416 paths, todas con `operationId` y tag. Backend: `pnpm typecheck`, `pnpm build`, `pnpm lint:openapi` (1 warning aceptado — ver abajo), `pnpm check:openapi:sync`, `pnpm test` (140 suites / 700 tests) en verde. Cero cambios de comportamiento runtime en toda la sesión.
+
+**Warning de lint aceptado conscientemente**: redocly marca como "paths ambiguos" `/payments/bank-accounts/sensitive-changes/{authorizationId}` vs `/payments/bank-accounts/{id}/set-default` — es una ambigüedad real de análisis estático de OpenAPI, pero Express la resuelve sin problema porque las rutas literales (`sensitive-changes/...`) están registradas antes que el patrón `:id` en `bank-account.routes.ts`. No se restructuró el spec para silenciar el warning porque documenta fielmente el comportamiento real.
+
+### Ronda 4 (misma sesión) — los 166 `GenericDataResponse` restantes, hasta 0
+
+Continuando la misma sesión, se reemplazaron los 166 usos restantes de `GenericDataResponse` por schemas propios, dominio por dominio, cada uno verificado con `lint:openapi` + `typecheck` + `pnpm inventory:openapi`:
+
+1. **payments (18)**: `bank-accounts`/`transfers`/`payment-methods` públicos reutilizando los schemas `AdminBankAccount*` ya creados (mismo controller que el montaje admin); Payphone/PayPal (9 operaciones) documentadas con un `PaymentGatewayResponse` compartido — la forma real la define el gateway externo, no ExpaStore.
+2. **addresses (6) + users (9)**: nuevo schema `Address` (antes inexistente) y reutilización de `User`; perfil, sesiones, dispositivos y seguridad propia del usuario autenticado.
+3. **attributes (9) + review-requests (8)**: `AttributeDefinition`/`AttributeValue` con paginación real; solicitudes y moderación de reseñas.
+4. **warranty/warranties (12) + popups públicos (4) + email/delivery-pins/locations/settings/webhooks (28)**: incluye una corrección real — los 3 endpoints de tracking de popups (`impression`/`click`/`conversion`) solo devolvían `{success, message}` pero estaban documentados con un schema de datos; ahora usan `MessageSuccessResponse` correctamente. También se corrigió `OPTIONS /csrf-token`, que en el código responde `204` sin cuerpo (`res.sendStatus(204)`) pero estaba documentado como `200` con JSON — ahora el spec describe la respuesta real.
+5. **admin pre-existente (88)**: `checkout/config`, `dashboard/stats`, `agent-platform copilot/message` (reusando `AgentPlatformDataResponse`), `media`, `promotions` (10), `settings`/CMS (19), `popups` admin (6), `email-templates` (4), y los dos dominios más grandes — `emails` (25: logs, hilos, reputación de dominio, proveedores, respuestas rápidas) y `support-tickets` (15: CRUD, notas, historial, adjuntos, escalamiento) — documentados con schemas propios por dominio, usando `additionalProperties: true` donde el dato real es abierto (agregaciones, resultados de proveedor externo) pero siempre con nombre y wrapper propios, nunca el genérico compartido.
+
+**Resultado: `GenericDataResponse` llegó a 0 usos en las 510 operaciones del contrato.** Redocly lo marcó como componente no usado — se eliminó la definición del schema y se agregó un guardia permanente en `check-openapi-sync.ts` que falla si la cadena `GenericDataResponse` vuelve a aparecer en el archivo, para que nadie lo reintroduzca sin darse cuenta.
+
+### Cifras finales de cobertura al cierre de la sesión
+
+**5 discrepancias** (400 al inicio → 5 al final, **98.75% de reducción**). Las 5 restantes son conocidas y tienen decisión registrada: 4 rutas de infraestructura (`/api-docs`, `/api-docs/openapi.yaml`, `/health`, `/admin/health/deep`) conservadas deliberadamente sin documentar, y 1 falso positivo del comparador (`/health` vs su `servers` override, ver Ronda 2). **0 `GenericDataResponse`. 0 rutas huérfanas sin decisión.** 510 operaciones OpenAPI en 416 paths, todas con `operationId` y tag. Backend: `pnpm typecheck`, `pnpm build`, `pnpm lint:openapi` (1 warning aceptado — paths ambiguos entre `sensitive-changes/{authorizationId}` y `{id}/set-default`, resuelto correctamente por Express via orden de registro), `pnpm check:openapi:sync` (deriva + metadatos + guardia de schema genérico, los 3 en verde), `pnpm test` (140 suites / 700 tests). Cero cambios de comportamiento runtime en las 4 rondas de la sesión — todo el trabajo fue tooling nuevo y edición de spec.
+
+### Qué sigue (para la próxima sesión — ya no es "completar el inventario", es profundizar)
+
+1. **Precisión de los schemas `additionalProperties: true`**: varios dominios (emails, support-tickets, promotions, media, settings, agent-platform, warranty legacy) quedaron con schemas nombrados pero con cuerpos abiertos en vez de campos declarados exhaustivamente — se priorizó cobertura completa (0 `GenericDataResponse`) sobre profundidad máxima por dominio dado el volumen (88 operaciones solo en el bloque admin final). Repasarlos con la misma exhaustividad que `AdminProduct`/`AdminOrder`/`AdminUser` de la Ronda 3 es el siguiente nivel de calidad, no una brecha de cobertura.
+2. **Hallazgo fuera del plan original, todavía sin resolver**: varias operaciones ya documentadas antes de esta sesión (ej. `Product` en `/products/{slug}`) usan `additionalProperties: true` con solo un puñado de campos — tan flojo como `GenericDataResponse` sin usar ese nombre literal. El detector de "generic-response" solo busca el schema por nombre; ampliarlo para detectar esto sería valioso pero es un cambio de herramienta, no de spec.
+3. **Mejora pendiente del comparador**: interpretar `servers` a nivel de path item (afecta solo a `/health` hoy).
+4. **No tocado deliberadamente en toda la sesión**: comportamiento de auth (`/auth/refresh` body vs cookie), contrato AsyncAPI de Socket.IO, generación/certificación de SDK móvil (Fase 8), tests de contrato que validen respuestas reales contra schema (parte de Fase 7 no implementada), y cualquier eliminación/deprecación real de rutas.
+
+### Cómo continuar
+
+- `pnpm inventory:openapi` — regenerar los 3 reportes tras cualquier cambio de rutas o spec.
+- `pnpm generate:openapi-allowlist` — correr después de corregir una brecha (la entrada desaparece sola) o para aceptar una nueva conscientemente (nunca para silenciar una regresión sin investigarla).
+- `pnpm check:openapi:sync` — gate que debe seguir en verde en cada cambio (deriva + metadatos + prohibición de `GenericDataResponse`); ya está encadenado en `pnpm release:check`.
+- Los nuevos tags admin (`AdminProducts`, `AdminOperations`, `AdminUsers`, `AdminSecurity`, `AdminOrders`, `AdminPayments`, `AdminAudit`, `AdminNotifications`, `AdminWarranty`, `AdminReviews`) agrupan toda la superficie documentada en la Ronda 3 — útil como punto de partida para navegar el spec.
