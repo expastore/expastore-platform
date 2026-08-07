@@ -336,6 +336,18 @@ Terminados los 6 dominios explícitos de la Ronda 5, se continuó con el resto d
 
 `info.version` subido de `0.2.0` a `0.3.0` (mismo patrón de la Ronda 5: el ratchet de breaking changes detectó correctamente el endurecimiento de tipos y exigió el bump). Verificación: `pnpm lint:openapi`, `pnpm typecheck`, `pnpm build`, `pnpm check:openapi:sync` (5 gates), `pnpm test:ci` (suite completa) — todos en verde. Cero cambios de comportamiento runtime.
 
+### Ronda 7 (misma sesión) — Fase 3 parcial: resuelta la contradicción de `/auth/refresh`
+
+El plan original (Fase 3, punto 2) pedía resolver una contradicción real entre spec y código: el contrato ya documentaba (`ClientTypeHeader` = `X-Client-Type: mobile`, schemas `RefreshTokenData`/`LoginVerifyData` con `token`/`refreshToken` opcionales) un diseño completo de auth móvil — pero `src/modules/auth/auth.controller.ts` nunca lo implementaba: `refresh()` solo leía la cookie (ignorando el body pese a que hasta sus propios logs anticipaban `hasBodyRefreshToken`), y ni `refresh()` ni `loginVerify()` devolvían tokens en el JSON bajo ninguna circunstancia. Cambio de comportamiento real (no solo de spec), hecho con confirmación explícita del usuario dado que toca autenticación en producción:
+
+1. `refresh()` ahora acepta el refresh token desde `req.body.refreshToken` como fallback si no hay cookie (cookie tiene prioridad si ambos están presentes).
+2. `refresh()` y `loginVerify()` incluyen `token`/`refreshToken` en el body de la respuesta JSON únicamente cuando el request trae `X-Client-Type: mobile` — son los mismos tokens que ya se emiten en las cookies, no un otorgamiento de acceso nuevo. Sin ese header (o con `X-Client-Type: web`), el comportamiento es idéntico al de antes: nunca se exponen tokens en el body, solo cookies httpOnly.
+3. `openapi/openapi.yaml` no necesitó cambios — el contrato ya describía este comportamiento exacto; era el código el que estaba desactualizado.
+
+**Pruebas nuevas** (`tests/auth-http-characterization.test.ts`, 9 casos agregados sobre el arnés HTTP real ya existente — servidor Express real + controller real, no mocks del propio controller): fallback por body sin cookie, prioridad de cookie sobre body, `X-Client-Type: mobile` expone tokens en ambos endpoints, `X-Client-Type: web` y ausencia de header se comportan igual (incluye un caso explícito rotulado "regresión de seguridad" que falla si algún cambio futuro filtra tokens a web por accidente), `refreshToken` no-string en el body se ignora sin romper el request. Las 12 pruebas preexistentes de este archivo y las 6 de `auth-refresh-characterization.test.ts` (capa de servicio: rotación, replay, expiración, revocación) siguen pasando sin modificarse — confirman que el comportamiento web no cambió ni un byte. Verificación: `pnpm typecheck` y `pnpm test:ci` (suite completa) en verde.
+
+**Qué queda de Fase 3, todavía no tocado**: agregar el security scheme `bearerAuth` al spec y expresar las alternativas de seguridad por operación (hoy todo el contrato asume `cookieAuth`), documentar 2FA/dispositivos/revocación end-to-end para móvil, y probar aislamiento de sesiones entre ambos transportes de punta a punta. La contradicción puntual de `/auth/refresh` que motivó esta ronda ya está cerrada.
+
 ### Cómo continuar
 
 - `pnpm inventory:openapi` — regenerar los 3 reportes tras cualquier cambio de rutas o spec.
