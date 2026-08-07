@@ -82,35 +82,37 @@ Errores a manejar:
 cliente móvil puede cerrar sesión con su Bearer. Borrá los tokens locales igual, sin esperar
 la respuesta.
 
-## La limitación que hoy bloquea a un cliente 100% nativo
+## CSRF y Bearer: por qué un cliente nativo no necesita cookie jar
 
-**Verificado en `tests/csrf-bearer-mutation-characterization.test.ts`.**
+**Cubierto por `tests/csrf-bearer-mutation-characterization.test.ts` (13 casos).**
 
-`app.use(csrfProtection)` es global. Solo exceptúa métodos seguros (`GET`/`HEAD`/`OPTIONS`) y
-un puñado de rutas (webhooks, `/email/*`, `/status`, `/csrf-token`). **No exceptúa las
-credenciales Bearer.** Consecuencia concreta:
+`app.use(csrfProtection)` es global, pero exceptúa las peticiones autenticadas **solo** por
+`Authorization: Bearer` (es decir, sin cookie de sesión). Con eso, un cliente nativo puede
+leer **y mutar** usando únicamente su token, sin `Origin` ni cookies.
 
-- Con Bearer podés **leer** cualquier ruta protegida. Funciona sin cookie y sin `Origin`.
-- Con Bearer **no podés mutar**: `POST`/`PUT`/`PATCH`/`DELETE` responden
-  `403 CSRF_TOKEN_REQUIRED`, porque además del Bearer se exige la pareja cookie `csrf-token`
-  + header `X-CSRF-Token` (y en producción, un `Origin`/`Referer` de confianza). Eso obliga a
-  tener cookie jar, que es justamente lo que un cliente nativo no quiere.
+El fundamento: CSRF protege contra credenciales *ambientales* — la cookie que el navegador
+adjunta por su cuenta. Un origen atacante **no puede** setear el header `Authorization` en
+una petición cross-site: fuerza preflight CORS, que este backend solo concede a sus propios
+orígenes.
 
-Por eso `bearerAuth` figura en el contrato **solo en las 193 operaciones de lectura** y no en
-las 259 mutantes: el spec describe lo que el runtime permite hoy.
+La excepción es deliberadamente estrecha, y estas son las reglas exactas que los tests
+mantienen:
 
-### Qué haría falta para levantar la limitación
+| Situación | Resultado |
+| --- | --- |
+| `Bearer` sin cookie de sesión | Pasa (lectura y mutación) |
+| `Bearer` **+** cookie de sesión | **Exige CSRF igual** |
+| Solo cookie de sesión (web) | Exige CSRF (sin cambios) |
+| Sin credenciales | Exige CSRF (sin cambios) |
+| `Basic ...`, `bearer` minúscula, `Bearer` sin token | No exceptúan nada |
 
-Exceptuar de CSRF las peticiones autenticadas por Bearer es la práctica estándar y es
-defendible: CSRF protege contra credenciales *ambientales* (la cookie que el navegador
-adjunta solo); un Bearer se agrega explícitamente por código, así que un sitio atacante no
-puede provocarlo. El cambio sería, en `csrfProtection`, saltar la validación cuando haya
-`Authorization: Bearer` **y no** haya cookie de sesión — la condición doble evita que un
-atacante eluda CSRF mandando un Bearer basura junto a la cookie de la víctima.
+La segunda fila es la que sostiene la seguridad del cambio: si la petición trae la cookie, es
+esa la credencial que `authenticate` va a usar (`cookieToken || bearerToken`), así que sigue
+siendo ambiental. Sin esa condición, un atacante podría saltear CSRF adjuntando un Bearer
+cualquiera a la sesión de la víctima.
 
-No se implementó en esta ronda porque toca un middleware de seguridad global y eso merece
-una decisión explícita, no una inferencia. La prueba de caracterización que existe hoy va a
-fallar cuando alguien lo implemente, obligando a actualizarla a conciencia.
+Por eso `bearerAuth` figura en el contrato en las **452 operaciones protegidas**, tanto de
+lectura como de mutación.
 
 ## Aislamiento de sesiones
 

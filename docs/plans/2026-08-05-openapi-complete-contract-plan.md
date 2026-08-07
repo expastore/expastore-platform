@@ -372,6 +372,18 @@ Verificación: `pnpm lint:asyncapi` (válido), `pnpm lint:openapi` (mismo warnin
 
 **Lo que sigue sin poder hacerse en una sesión de este tipo** (Fase 8, criterio de cierre): compilar un cliente móvil objetivo y ejecutar los ~15 recorridos certificados (registro/login/2FA, catálogo, carrito, checkout y pago de prueba, retiro/envío, órdenes, perfil, garantía) contra un entorno descartable, verificando expiración, reintentos, pérdida de red e idempotencia. Eso necesita servidor + base de datos + mocks de gateways corriendo; es trabajo de QA/infraestructura, no de contrato. El contrato ya está en condiciones de soportarlo: genera un SDK que compila y describe la auth móvil de punta a punta.
 
+### Ronda 10 (misma sesión) — Fase 3 cerrada: Bearer también sirve para mutaciones
+
+Con el ok explícito del usuario se aplicó el cambio que la Ronda 9 dejó diagnosticado pero sin implementar (la edición de `src/middlewares/csrf.middleware.ts` la hizo el usuario a mano, porque el clasificador del entorno bloquea ese archivo). `csrfProtection` ahora exceptúa las peticiones autenticadas **solo** por `Authorization: Bearer` — es decir, con Bearer y **sin** cookie de sesión.
+
+**El fundamento, explícito en el código**: CSRF protege contra credenciales *ambientales* (la cookie que el navegador adjunta por su cuenta). Un origen atacante no puede setear el header `Authorization` en una petición cross-site: fuerza preflight CORS, que este backend solo concede a sus propios orígenes. La condición doble es lo que sostiene la seguridad: si la petición trae además la cookie, es esa la credencial que `authenticate` va a usar (`cookieToken || bearerToken`), así que sigue siendo ambiental y se exige CSRF igual. Sin esa segunda condición, adjuntar un Bearer cualquiera a la sesión de la víctima saltearía la protección.
+
+**Las pruebas** (`tests/csrf-bearer-mutation-characterization.test.ts`, reescrito de 3 a 13 casos sobre el middleware real). Además de los dos casos que habilitan el flujo móvil, ocho existen para que la excepción no se ensanche por accidente: Bearer + cookie exige CSRF; cookie sola exige CSRF; sin credenciales exige CSRF; y `Basic`, `bearer` en minúscula, `Bearer` sin token, `Bearer` sin espacio y `authorization` vacío no exceptúan nada. Los últimos dos verifican que el camino web no cambió (par CSRF válido pasa; par que no coincide entre cookie y header es rechazado). Un test falló al principio por usar `csrf-token` en vez del nombre real `csrf_token` — corregido, y de paso el caso "cookie CSRF sola" estaba pasando por la razón equivocada.
+
+**Contrato**: `bearerAuth` pasó de 193 a **452 operaciones protegidas** (todas: lecturas y mutaciones); la descripción del scheme documenta la excepción y su límite. `info.version` → `0.5.0`, baseline regenerado, SDK regenerado y compilando.
+
+Con esto la Fase 3 queda cerrada: una app móvil puede registrarse, iniciar sesión, completar 2FA, renovar, **mutar** y cerrar sesión usando solo el contrato publicado y su token, sin cookie jar.
+
 ### Cómo continuar
 
 - `pnpm inventory:openapi` — regenerar los 3 reportes tras cualquier cambio de rutas o spec.
