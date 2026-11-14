@@ -1,10 +1,20 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-08-05
+Fecha de actualización: 2026-11-14
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### Carrito persistido: serialización y límites de entrada
+
+- Fecha: 2026-11-14.
+- La auditoría modular confirmó que dos mutaciones concurrentes del mismo carrito podían leer la misma cantidad y perder un incremento. La creación paralela del carrito activo también dependía de que el índice único rechazara una de las solicitudes.
+- Todas las lecturas creadoras y mutaciones quedaron serializadas por usuario mediante `pg_advisory_xact_lock` dentro de la transacción. Los índices únicos parciales continúan como segunda barrera de integridad.
+- También se cerraron dos superficies de abuso de recursos: la cantidad acumulada por línea ahora respeta el máximo canónico de 50 y la fusión de carrito invitado procesa como máximo 50 líneas.
+- Referencias backend: commits `bc12322`, `6e21ffe` y `5fb3e4e`. Contrato y documentación: `f8d436f` y `c4156dd`.
+- Validado con arquitectura, typecheck, gate y lint OpenAPI, pruebas específicas de límites/concurrencia/contrato y suite completa: 164 suites, 865 tests.
+- Riesgo transversal pendiente para la fase `orders`: la confirmación de una orden todavía no convierte o vacía el carrito de forma atómica en backend; el frontend invoca la limpieza sin esperar su resultado.
 
 ### Flujos críticos de comercio y restauración endurecidos
 
