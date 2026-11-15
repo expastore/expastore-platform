@@ -6,6 +6,17 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Cupones: autorización granular, límites y contratos de error
+
+- Fecha: 2026-11-14.
+- Todas las rutas administrativas de cupones exigen ahora autenticación y permiso de módulo `discounts`; las rutas de preview y disponibilidad para compradores permanecen antes de esa frontera.
+- Se limitaron las superficies masivas a 50 líneas de carrito, 50 identificadores por query y 100 destinatarios explícitos. También se validan UUID, rangos monetarios, cantidades y filtros administrativos antes de consultar PostgreSQL.
+- Los updates parciales preservan targets compatibles y eliminan los incompatibles al cambiar de alcance. Los recursos inexistentes responden `404`, y las carreras de código único responden `409` en lugar de `500`.
+- La expiración automática ya no modifica el toggle manual `isActive`; solo cambia el estado temporal a `expired`.
+- Referencias backend: commits `90ddd4c`, `95819ce`, `0d45712`, `063341e`, `c377549`, `8fa82b7`, `19a5167` y `65d3ea4`. Documentación y auditoría: `c53aa44`.
+- Validado con arquitectura, typecheck, gate y lint OpenAPI, regresiones específicas y suite completa: 171 suites, 883 tests.
+- El cálculo monetario y el consumo canónicos continúan dentro de la transacción de `orders`; `/coupons/validate` es únicamente una previsualización.
+
 ### Carrito persistido: serialización y límites de entrada
 
 - Fecha: 2026-11-14.
@@ -131,6 +142,12 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
+
+### Privacidad y disponibilidad de señales antifraude de cupones
+
+`coupon_security_events` conserva documento de facturación, correo y teléfono normalizados en campos consultables e indexados; solo la IP está hasheada. No se encontró una política técnica explícita de retención, minimización o purga para estos registros. Además, la evaluación antifraude permite continuar el checkout cuando falla la consulta de señales.
+
+Antes de cambiar el esquema o la política de disponibilidad se debe acordar con seguridad/privacidad: propósito y plazo de conservación, RBAC de reportes, tokenización o minimización, borrado verificable, observabilidad de fallos y criterio fail-open/fail-closed. La evidencia y clasificación completas están en `expastore-backend/docs/audits/2026-11-14-coupons-audit.md` (hallazgos CPN-09 y CPN-10).
 
 ### Auditoría externa de dependencias backend
 
