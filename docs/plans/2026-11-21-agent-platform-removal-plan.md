@@ -424,7 +424,7 @@ El trabajo solo está terminado cuando se cumplen todas estas condiciones:
 - [ ] smoke productivo satisfactorio;
 - [x] commits propietarios registrados;
 - [x] documentación transversal sincronizada;
-- [ ] `git status` limpio en los tres repositorios.
+- [x] `git status` limpio en los tres repositorios.
 
 ## Registro de ejecución
 
