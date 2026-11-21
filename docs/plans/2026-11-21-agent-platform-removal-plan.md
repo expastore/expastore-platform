@@ -432,13 +432,13 @@ La IA que implemente el plan debe actualizar esta tabla al finalizar cada fase.
 
 | Fase | Estado | Commit backend | Commit frontend | Commit raíz | Evidencia y fecha |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Parcial | — | — | pendiente | Ramas, inventario y baseline local completados; faltan consultas productivas y backup, 2026-11-21. |
-| 1 | Completa | `8f67a65` | `0926435` | pendiente | Rutas, worker, navegación y accesos retirados; prueba negativa añadida, 2026-11-21. |
-| 2 | Completa | `ae82096` | `5a72509` | pendiente | Implementación eliminada: 4.485 líneas backend y 2.333 frontend, 2026-11-21. |
-| 3 | Completa | `1863fb3` | `8a9cd16` | pendiente | OpenAPI 0.7.0, baseline, permisos y settings retirados, 2026-11-21. |
-| 4 | Implementada | `b5d8fb5` | — | pendiente | Migraciones y pruebas listas; ejecución sobre base desechable/productiva pendiente, 2026-11-21. |
-| 5 | Parcial | `04e6875` | `4b452a8` | pendiente | Documentación local sincronizada; eliminación en gestores de secretos pendiente, 2026-11-21. |
-| 6 | Parcial | `04e6875` | `4b452a8` | pendiente | Backend 171/171 suites y 882/882 tests; frontend 54/54 E2E; falta smoke productivo, 2026-11-21. |
+| 0 | Parcial | — | — | `46752b4` | Ramas, inventario y baseline local completados; faltan consultas productivas y backup, 2026-11-21. |
+| 1 | Completa | `8f67a65` | `0926435` | `46752b4` | Rutas, worker, navegación y accesos retirados; prueba negativa añadida, 2026-11-21. |
+| 2 | Completa | `ae82096` | `5a72509` | `46752b4` | Implementación eliminada: 4.485 líneas backend y 2.333 frontend, 2026-11-21. |
+| 3 | Completa | `1863fb3` | `8a9cd16` | `46752b4` | OpenAPI 0.7.0, baseline, permisos y settings retirados, 2026-11-21. |
+| 4 | Implementada | `b5d8fb5` | — | `46752b4` | Migraciones y pruebas listas; ejecución sobre base desechable/productiva pendiente, 2026-11-21. |
+| 5 | Parcial | `04e6875` | `4b452a8` | `46752b4` | Documentación local sincronizada; eliminación en gestores de secretos pendiente, 2026-11-21. |
+| 6 | Parcial | `04e6875` | `4b452a8` | `46752b4` | Backend 171/171 suites y 882/882 tests; frontend 54/54 E2E; falta smoke productivo, 2026-11-21. |
 
 ## Pendientes externos para el cierre operativo
 
