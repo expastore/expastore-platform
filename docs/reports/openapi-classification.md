@@ -1,6 +1,6 @@
 # Clasificación no destructiva de discrepancias OpenAPI
 
-Generado: 2026-08-06T01:31:24.564Z
+Generado: 2026-11-21T18:43:04.699Z
 
 Ninguna entrada de este reporte implica una eliminación o deprecación ejecutada. Es una propuesta de clasificación (Fase 2) para revisión humana, generada a partir de `docs/reports/openapi-comparison.json`.
 

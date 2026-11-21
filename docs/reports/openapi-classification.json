@@ -27,7 +27,7 @@
     "classification": "revisar-manual",
     "rationale": "Ruta montada sin consumidor frontend detectado por el extractor (regex sobre api./axios./http./client.). Puede ser: uso interno/admin no cubierto por el patrón de búsqueda, integración server-to-server, o código sin consumidor real. Verificar antes de decidir entre documentar, restringir o proponer eliminación.",
     "hasFrontendConsumer": false,
-    "detail": "Ruta montada en runtime (src/app.ts:539) sin operación OpenAPI equivalente."
+    "detail": "Ruta montada en runtime (src/app.ts:515) sin operación OpenAPI equivalente."
   },
   {
     "driftId": "runtime-only:GET /api/v1/admin/health/deep",
@@ -37,7 +37,7 @@
     "classification": "revisar-manual",
     "rationale": "Ruta montada sin consumidor frontend detectado por el extractor (regex sobre api./axios./http./client.). Puede ser: uso interno/admin no cubierto por el patrón de búsqueda, integración server-to-server, o código sin consumidor real. Verificar antes de decidir entre documentar, restringir o proponer eliminación.",
     "hasFrontendConsumer": false,
-    "detail": "Ruta montada en runtime (src/app.ts:548) sin operación OpenAPI equivalente."
+    "detail": "Ruta montada en runtime (src/app.ts:524) sin operación OpenAPI equivalente."
   },
   {
     "driftId": "openapi-only:GET /api/v1/health",

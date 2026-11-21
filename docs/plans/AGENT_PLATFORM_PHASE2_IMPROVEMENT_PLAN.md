@@ -1,5 +1,10 @@
 # Agent Platform Phase 2 Improvement Plan
 
+> **Cancelado el 2026-11-21.** La expansión propuesta aquí ya no forma parte de
+> la hoja de ruta. La decisión vigente es retirar Agent Platform, el copiloto y
+> la integración LLM siguiendo
+> [`2026-11-21-agent-platform-removal-plan.md`](./2026-11-21-agent-platform-removal-plan.md).
+
 ## Goal
 
 Move the Agent Platform from "implemented MVP" to "trusted operating layer" for the ExpaStore admin.

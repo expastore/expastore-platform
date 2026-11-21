@@ -1,5 +1,10 @@
 # Agent Platform MVP Status
 
+> **Sustituido el 2026-11-21.** La decisión vigente es retirar por completo
+> Agent Platform, el copiloto y la integración LLM. No continuar las mejoras de
+> este documento. Seguir
+> [`2026-11-21-agent-platform-removal-plan.md`](./2026-11-21-agent-platform-removal-plan.md).
+
 ## Purpose
 
 This document no longer represents a greenfield execution plan.

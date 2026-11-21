@@ -1,19 +1,19 @@
 # Reporte de inventario OpenAPI — runtime ↔ OpenAPI ↔ frontend
 
-Generado: 2026-08-06T01:31:24.564Z
+Generado: 2026-11-21T18:43:04.699Z
 
 ## Conteos
 
 | Métrica | Valor |
 | --- | --- |
-| runtimeOperations | 513 |
-| openapiOperations | 510 |
-| openapiPaths | 416 |
-| frontendCalls | 467 |
+| runtimeOperations | 514 |
+| openapiOperations | 511 |
+| openapiPaths | 414 |
+| frontendCalls | 456 |
 | genericDataResponseUses | 0 |
-| xSourceRouteUses | 350 |
-| routesFilesScanned | 48 |
-| frontendFilesScanned | 507 |
+| xSourceRouteUses | 348 |
+| routesFilesScanned | 49 |
+| frontendFilesScanned | 605 |
 | unresolvableRuntimeRoutes | 0 |
 
 ## Discrepancias
@@ -24,10 +24,10 @@ Generado: 2026-08-06T01:31:24.564Z
   - runtime: `src/modules/docs/swagger.routes.ts:69`
 - **GET /api-docs** — Ruta montada en runtime (src/modules/docs/swagger.routes.ts:87) sin operación OpenAPI equivalente.
   - runtime: `src/modules/docs/swagger.routes.ts:87`
-- **GET /health** — Ruta montada en runtime (src/app.ts:539) sin operación OpenAPI equivalente.
-  - runtime: `src/app.ts:539`
-- **GET /api/v1/admin/health/deep** — Ruta montada en runtime (src/app.ts:548) sin operación OpenAPI equivalente.
-  - runtime: `src/app.ts:548`
+- **GET /health** — Ruta montada en runtime (src/app.ts:515) sin operación OpenAPI equivalente.
+  - runtime: `src/app.ts:515`
+- **GET /api/v1/admin/health/deep** — Ruta montada en runtime (src/app.ts:524) sin operación OpenAPI equivalente.
+  - runtime: `src/app.ts:524`
 
 ### Operaciones OpenAPI sin ruta en runtime (1)
 

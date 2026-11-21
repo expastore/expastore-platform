@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-08-06T01:31:24.564Z",
+  "generatedAt": "2026-11-21T18:43:04.699Z",
   "counts": {
-    "runtimeOperations": 513,
-    "openapiOperations": 510,
-    "openapiPaths": 416,
-    "frontendCalls": 467,
+    "runtimeOperations": 514,
+    "openapiOperations": 511,
+    "openapiPaths": 414,
+    "frontendCalls": 456,
     "genericDataResponseUses": 0,
-    "xSourceRouteUses": 350,
-    "routesFilesScanned": 48,
-    "frontendFilesScanned": 507,
+    "xSourceRouteUses": 348,
+    "routesFilesScanned": 49,
+    "frontendFilesScanned": 605,
     "unresolvableRuntimeRoutes": 0
   },
   "drift": [
@@ -35,8 +35,8 @@
       "kind": "runtime-only",
       "method": "GET",
       "path": "/health",
-      "detail": "Ruta montada en runtime (src/app.ts:539) sin operación OpenAPI equivalente.",
-      "runtimeRef": "src/app.ts:539",
+      "detail": "Ruta montada en runtime (src/app.ts:515) sin operación OpenAPI equivalente.",
+      "runtimeRef": "src/app.ts:515",
       "frontendConsumers": []
     },
     {
@@ -44,8 +44,8 @@
       "kind": "runtime-only",
       "method": "GET",
       "path": "/api/v1/admin/health/deep",
-      "detail": "Ruta montada en runtime (src/app.ts:548) sin operación OpenAPI equivalente.",
-      "runtimeRef": "src/app.ts:548",
+      "detail": "Ruta montada en runtime (src/app.ts:524) sin operación OpenAPI equivalente.",
+      "runtimeRef": "src/app.ts:524",
       "frontendConsumers": []
     },
     {
