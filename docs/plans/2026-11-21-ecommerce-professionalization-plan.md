@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21.
 
-Estado: fase 0 implementada localmente; fases 1–5 pendientes.
+Estado: fases 0 y 1 implementadas; fases 2–5 pendientes.
 
 ## Objetivo
 
@@ -62,10 +62,40 @@ Fuentes propietarias:
 
 ## Fase 1 — Productos y variantes
 
-- dividir variantes por atributos, precios, inventario e imágenes;
-- encapsular persistencia backend por casos de uso;
-- separar estado, validación y UI del formulario frontend;
-- introducir pruebas unitarias frontend por dominio.
+Estado: implementada el 2026-11-22.
+
+- [x] dividir variantes por escritura, consulta, inventario y merchandising;
+- [x] encapsular persistencia backend por capacidades enfocadas;
+- [x] conservar `product-variant.service.ts` como fachada pública compatible;
+- [x] separar estado, reglas y UI del editor frontend;
+- [x] introducir pruebas frontend para generación de combinaciones, conservación
+  de ediciones y cambios masivos;
+- [x] retirar las excepciones de tamaño de las dos fachadas refactorizadas.
+
+Resultado:
+
+- backend: `product-variant.service.ts` pasó de 1.044 a 160 líneas; siete
+  módulos enfocados contienen tipos, helpers y capacidades, todos bajo el límite
+  aplicable;
+- frontend: `VariantsSection.tsx` pasó de 1.171 a 38 líneas; el estado vive en
+  `useVariantsSection`, las reglas puras en `model` y cinco bloques visuales en
+  `ui/variants`;
+- la deuda registrada bajó de 87 a 86 excepciones en backend y de 117 a 116 en
+  frontend; el mínimo E2E protegido subió de 22 a 23 especificaciones.
+
+Commits propietarios:
+
+- backend: `218458a`;
+- frontend: `625d06d`.
+
+Validación local:
+
+- backend: tipos, arquitectura y code health en verde; 172 suites y 885 pruebas;
+- frontend: tipos, arquitectura, lint de los archivos de fase, build y presupuesto
+  de bundle en verde; 4/4 pruebas enfocadas de productos y variantes;
+- el ratchet global frontend conserva dos alertas pertenecientes a cambios
+  concurrentes no incluidos en esta fase: `WarrantyPage.tsx` y
+  `MyOrdersPage.tsx`.
 
 ## Fase 2 — Órdenes, checkout y pagos
 
