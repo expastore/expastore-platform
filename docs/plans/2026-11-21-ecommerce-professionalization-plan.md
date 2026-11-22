@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21.
 
-Estado: fases 0 y 1 implementadas; fases 2–5 pendientes.
+Estado: fases 0–2 implementadas; fases 3–5 pendientes.
 
 ## Objetivo
 
@@ -36,7 +36,7 @@ Línea base:
 | Repositorio | Evidencia |
 | --- | --- |
 | Backend | 87 excepciones: 23 controllers, 55 services/adapters y 9 archivos de otra clase. |
-| Frontend | 117 excepciones de tamaño, 28 páginas con API directa y 22 specs E2E protegidas. |
+| Frontend | 118 excepciones de tamaño, 28 páginas con API directa y 22 specs E2E protegidas. |
 
 Commits propietarios:
 
@@ -80,7 +80,7 @@ Resultado:
 - frontend: `VariantsSection.tsx` pasó de 1.171 a 38 líneas; el estado vive en
   `useVariantsSection`, las reglas puras en `model` y cinco bloques visuales en
   `ui/variants`;
-- la deuda registrada bajó de 87 a 86 excepciones en backend y de 117 a 116 en
+- la deuda registrada bajó de 87 a 86 excepciones en backend y de 118 a 117 en
   frontend; el mínimo E2E protegido subió de 22 a 23 especificaciones.
 
 Commits propietarios:
@@ -99,10 +99,39 @@ Validación local:
 
 ## Fase 2 — Órdenes, checkout y pagos
 
-- separar creación, confirmación, cancelación y consulta;
-- reforzar transacciones, locks e idempotencia;
-- encapsular proveedores de pago;
-- desacoplar notificaciones y auditoría mediante eventos internos.
+Estado: implementada el 2026-11-22.
+
+- [x] separar cálculo, creación, confirmación, reutilización y persistencia;
+- [x] conservar las fachadas y contratos HTTP existentes;
+- [x] mantener reservas de stock, transacciones, locks e idempotencia;
+- [x] conservar PayPal, Payphone y transferencias detrás de sus adaptadores;
+- [x] desacoplar auditoría y notificaciones mediante `ORDER_CREATED` durable;
+- [x] adelgazar el orquestador frontend y proteger los flujos críticos E2E.
+
+Resultado:
+
+- `order-checkout.service.ts` pasó de 919 a 196 líneas;
+- `order-creation.service.ts` pasó de 643 a 171 líneas;
+- `checkout-draft.service.ts` pasó de 939 a 40 líneas;
+- las capacidades extraídas permanecen por debajo de 300 líneas y tienen
+  guardrails arquitectónicos;
+- `useCheckoutPage.ts` pasó de 501 a 348 líneas y sus selecciones viven en un
+  hook enfocado de 145 líneas;
+- la deuda registrada bajó de 86 a 83 excepciones backend y de 117 a 116
+  excepciones frontend.
+
+Commits propietarios:
+
+- backend: `afa4616`;
+- frontend: `6f53935`.
+
+Validación local:
+
+- backend: arquitectura, tipos y code health en verde; 173 suites y 893 pruebas;
+- frontend: tipos, arquitectura, lint de fase, build y presupuesto de bundle en
+  verde; 14/14 pruebas enfocadas de checkout, transferencia, PayPal y Payphone;
+- el ratchet global frontend conserva únicamente dos alertas de cambios
+  concurrentes no incluidos: `WarrantyPage.tsx` y `MyOrdersPage.tsx`.
 
 ## Fase 3 — Autenticación y seguridad
 
