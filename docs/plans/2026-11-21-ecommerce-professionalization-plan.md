@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21.
 
-Estado: fases 0–2 implementadas; fases 3–5 pendientes.
+Estado: fases 0–3 implementadas; fases 4–5 pendientes.
 
 ## Objetivo
 
@@ -135,9 +135,43 @@ Validación local:
 
 ## Fase 3 — Autenticación y seguridad
 
-- dividir adapters por caso de uso;
-- separar sesión, 2FA, dispositivos y recuperación;
-- aumentar caracterización de refresh, CSRF y expiración.
+Estado: implementada el 2026-11-23.
+
+- [x] dividir adapters por caso de uso;
+- [x] separar sesión, 2FA, dispositivos y recuperación;
+- [x] separar incidentes y evaluación de riesgo de la gestión de dispositivos;
+- [x] aumentar caracterización de refresh, CSRF y expiración;
+- [x] retirar las excepciones de tamaño de las tres fachadas refactorizadas.
+
+Resultado:
+
+- `sequelize-auth-management.adapter.ts` pasó de 890 a 88 líneas y delega en
+  registro, login, recuperación, sesión, 2FA y perfil;
+- `sequelize-auth-login.adapter.ts` pasó de 441 a 17 líneas; la solicitud de PIN,
+  verificación, bloqueo y creación de sesión viven en capacidades enfocadas;
+- `account-security.service.ts` pasó de 769 a 111 líneas y conserva su API como
+  fachada sobre dispositivos, incidentes y resumen de riesgo;
+- todas las capacidades extraídas permanecen por debajo de 300 líneas;
+- la deuda registrada bajó de 83 a 80 excepciones backend;
+- se añadieron regresiones para refresh sin expiración, refresh sin rotación y
+  rechazo de orígenes hostiles aunque presenten un par CSRF válido.
+
+Commit propietario:
+
+- backend: `3c8b6c8`;
+- frontend: sin cambios propios; la arquitectura de sesión ya estaba separada y
+  se validó sin preparar los cambios concurrentes existentes.
+
+Validación local:
+
+- backend: arquitectura, tipos y code health en verde; 173 suites y 896 pruebas;
+- frontend: arquitectura, tipos, lint estricto, build y presupuesto de bundle en
+  verde; 2/2 pruebas de coordinación de sesión y logout, además de los escenarios
+  de refresh tras 401 y recuperación CSRF de la caracterización base;
+- la prueba E2E de seguridad de cuenta conserva una expectativa de texto
+  desactualizada frente a cambios frontend concurrentes no incluidos en la fase;
+- el ratchet global frontend conserva las dos alertas concurrentes ya registradas
+  en `WarrantyPage.tsx` y `MyOrdersPage.tsx`.
 
 ## Fase 4 — Administración
 
