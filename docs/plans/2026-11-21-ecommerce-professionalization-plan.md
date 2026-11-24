@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21.
 
-Estado: fases 0–3 implementadas; fases 4–5 pendientes.
+Estado: fases 0–3 implementadas; fase 4 en curso; fase 5 pendiente.
 
 ## Objetivo
 
@@ -175,8 +175,29 @@ Validación local:
 
 ## Fase 4 — Administración
 
-Migrar incrementalmente cupones/promociones, usuarios/seguridad,
-tickets/garantías, contenido/email y reportes/dashboard.
+Estado: en curso desde el 2026-11-23.
+
+- [ ] cupones y promociones;
+- [x] usuarios y seguridad — backend;
+- [ ] usuarios y seguridad — frontend;
+- [ ] tickets y garantías;
+- [ ] contenido y email;
+- [ ] reportes y dashboard.
+
+Primer bloque — usuarios y seguridad backend:
+
+- `admin-users.service.ts` pasó de 905 a 127 líneas;
+- `admin-users.controller.ts` pasó de 473 a 67 líneas;
+- consultas, escritura de perfil y roles, ciclo de vida, seguridad y transporte
+  HTTP quedaron en capacidades enfocadas entre 53 y 178 líneas;
+- se conservaron el puerto público, las rutas, la auditoría, la anonimización,
+  las notificaciones y el lock transaccional del último `super_admin`;
+- la deuda registrada bajó de 80 a 78 excepciones backend;
+- arquitectura, tipos, code health y 173 suites / 896 pruebas quedaron en verde.
+
+Commit propietario del primer bloque:
+
+- backend: `d2de3d5`.
 
 ## Fase 5 — Calidad operativa
 
