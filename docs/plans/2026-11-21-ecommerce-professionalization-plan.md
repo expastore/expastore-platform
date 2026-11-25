@@ -175,14 +175,16 @@ Validación local:
 
 ## Fase 4 — Administración
 
-Estado: en curso desde el 2026-11-23.
+Estado: completada el 2026-11-24. El alcance fue una migración incremental de
+las fronteras principales; los monolitos internos que permanecen se conservan
+como deuda explícita y no como modelo para código nuevo.
 
-- [ ] cupones y promociones;
+- [x] cupones y promociones;
 - [x] usuarios y seguridad — backend;
-- [ ] usuarios y seguridad — frontend;
-- [ ] tickets y garantías;
-- [ ] contenido y email;
-- [ ] reportes y dashboard.
+- [x] usuarios y seguridad — frontend principal;
+- [x] tickets y garantías;
+- [x] contenido y email — fachada backend;
+- [x] reportes y dashboard — frontera backend.
 
 Primer bloque — usuarios y seguridad backend:
 
@@ -198,6 +200,50 @@ Primer bloque — usuarios y seguridad backend:
 Commit propietario del primer bloque:
 
 - backend: `d2de3d5`.
+
+Bloques adicionales:
+
+- usuarios frontend: `AdminUsersPage.tsx` pasó de 549 a 86 líneas y
+  `UserFormModal.tsx` de 438 a 81; estado, filtros, tabla, modelo y secciones de
+  formulario quedaron separados. Commit frontend: `7f01d94`;
+- email backend: `email-management.service.ts` quedó como fachada sobre envío
+  seguro y consultas/estadísticas; se conservaron el pipeline fail-closed y los
+  headers de threading. Commit backend: `d4ffd8d`;
+- la deuda backend bajó de 78 a 77 excepciones y la frontend retiró dos
+  excepciones del dominio de usuarios.
+
+Cierre de fronteras administrativas:
+
+- cupones y promociones ya entran por casos de uso, puertos y adapters en sus
+  composition roots; la evaluación de promociones está aislada tras
+  `PromotionEvaluator`;
+- tickets de soporte ya están ensamblados mediante casos de uso en el módulo de
+  email; garantías ahora expone un puerto administrativo y un adapter, por lo
+  que su controller dejó de depender del servicio concreto;
+- reportes y dashboard ahora usan la misma frontera de puerto, casos de uso y
+  adapter desde `admin.module.ts`;
+- una regresión estructural impide que los controllers de reportes y garantías
+  vuelvan a importar sus servicios concretos y limita a 100 líneas cada nueva
+  frontera;
+- `coupon.service.ts`, `promotion-engine.service.ts`,
+  `support-ticket.service.ts`, `admin-warranty.service.ts` y
+  `admin-reports.service.ts` continúan registrados como deuda de tamaño. Su
+  separación interna pertenece a iteraciones posteriores y no debe ampliar su
+  superficie pública.
+
+Commit propietario del cierre:
+
+- backend: `5fcf78e`.
+
+Validación final de la fase:
+
+- backend: arquitectura, tipos y code health en verde;
+- pruebas enfocadas de usuarios, cupones, promociones, tickets, garantías y
+  reportes: 16 suites y 50 pruebas en verde antes del cierre de fronteras;
+- suite completa posterior: 174 suites y 900 pruebas en verde;
+- frontend de usuarios: arquitectura, TypeScript y lint del dominio en verde en
+  el commit `7f01d94`; los cambios concurrentes ajenos de checkout, dashboard,
+  pedidos y garantías no se prepararon ni se incluyeron.
 
 ## Fase 5 — Calidad operativa
 
