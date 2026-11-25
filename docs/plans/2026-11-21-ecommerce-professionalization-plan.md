@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21.
 
-Estado: fases 0–3 implementadas; fase 4 en curso; fase 5 pendiente.
+Estado: plan completado el 2026-11-24; fases 0–5 implementadas.
 
 ## Objetivo
 
@@ -247,10 +247,53 @@ Validación final de la fase:
 
 ## Fase 5 — Calidad operativa
 
-- contratos generados desde OpenAPI;
-- métricas y trazabilidad de checkout y pagos;
-- presupuestos de rendimiento;
-- revisión recurrente de dependencias y observabilidad.
+Estado: completada el 2026-11-24. Es la fase final del plan.
+
+- [x] contratos generados desde OpenAPI;
+- [x] métricas y trazabilidad de checkout y pagos;
+- [x] presupuestos de rendimiento;
+- [x] revisión recurrente de dependencias y observabilidad;
+- [x] runbook transversal y limpieza de artefactos regenerables.
+
+Resultado:
+
+- `openapi-typescript` quedó fijado en backend y `release:check` regenera el SDK
+  y compila el cliente de control en modo estricto;
+- checkout y pagos emiten telemetría correlacionada por `requestId`, con estado,
+  duración, resultado, p95 y presupuesto excedido;
+- el panel de auditoría administrativa muestra el resumen y las operaciones
+  recientes sin mezclar esta lógica con la página principal;
+- los presupuestos iniciales son 2.000 ms para checkout y 3.000 ms para pagos,
+  configurables por entorno;
+- `build:check` del frontend aplica automáticamente el presupuesto de bundle de
+  700 KiB por chunk y 4 MiB total;
+- backend y frontend revisan semanalmente dependencias npm y mensualmente
+  GitHub Actions mediante Dependabot;
+- el procedimiento vigente quedó en
+  [`../operations/QUALITY_AND_OBSERVABILITY.md`](../operations/QUALITY_AND_OBSERVABILITY.md).
+
+Commits propietarios:
+
+- backend: `f2ae0df`;
+- frontend: `2e7eec0`.
+
+Validación final:
+
+- backend: arquitectura, tipos, code health, sincronización OpenAPI y SDK en
+  verde; 175 suites y 902 pruebas aprobadas;
+- frontend: tipos, arquitectura y lint de fase en verde; build de producción y
+  presupuesto aprobados con 131 chunks y 3.566,2 KiB de JavaScript total;
+- el gate global frontend conserva únicamente las dos alertas concurrentes ya
+  conocidas en `WarrantyPage.tsx` y `MyOrdersPage.tsx`; los archivos de esta
+  fase no aumentan la línea base;
+- se eliminaron `dist/` y `sdk/generated/` creados durante la verificación; son
+  artefactos ignorados y totalmente regenerables;
+- los cambios frontend concurrentes ajenos a esta fase permanecieron intactos y
+  fuera del commit.
+
+Con este cierre no quedan fases posteriores en este plan. La deuda arquitectónica
+registrada continúa gobernada por los ratchets de salud de código y se atenderá
+como trabajo incremental, no mediante una reescritura total.
 
 ## Definición de terminado por dominio
 

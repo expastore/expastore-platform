@@ -17,6 +17,7 @@ Los archivos Markdown de esta carpeta no deben listar endpoints como contrato of
 
 - [`operations/DEPLOY_RUNBOOK.md`](./operations/DEPLOY_RUNBOOK.md)
 - [`operations/GITHUB_ACTIONS_SECRETS.md`](./operations/GITHUB_ACTIONS_SECRETS.md)
+- [`operations/QUALITY_AND_OBSERVABILITY.md`](./operations/QUALITY_AND_OBSERVABILITY.md)
 
 ### Producto y módulos
 
@@ -26,6 +27,7 @@ Los archivos Markdown de esta carpeta no deben listar endpoints como contrato of
 
 ### Planes
 
+- [`plans/2026-11-21-ecommerce-professionalization-plan.md`](./plans/2026-11-21-ecommerce-professionalization-plan.md)
 - [`plans/AGENT_PLATFORM_MVP_EXECUTION_PLAN.md`](./plans/AGENT_PLATFORM_MVP_EXECUTION_PLAN.md)
 - [`plans/AGENT_PLATFORM_PHASE2_IMPROVEMENT_PLAN.md`](./plans/AGENT_PLATFORM_PHASE2_IMPROVEMENT_PLAN.md)
 
