@@ -77,9 +77,9 @@ raíz.
 
 | ID | Hallazgo | Evidencia | Prioridad | Estado | Sprint |
 | --- | --- | --- | --- | --- | --- |
-| ENV-001 | La línea Node.js 22 quedó sustituida por Node.js 24.22.3 LTS | backend `283ba4b`; frontend `0b0bdeb`; gates locales aprobados | P1 | Corregido en commits locales; pendiente de CI | SPRINT-01 |
-| FE-001 | Dos archivos frontend superaban su máximo registrado | `MyOrdersPage.tsx` 353 → 299; `WarrantyPage.tsx` 699 → 662; frontend `360e448` | P1 | Corregido en commit local; pendiente de CI | SPRINT-01 |
-| FE-002 | La E2E de seguridad de cuenta no encontraba el encabezado ni la acción de cierre de acceso | frontend `360e448`; 57/57 E2E aprobadas | P1 | Corregido en commit local; pendiente de CI | SPRINT-01 |
+| ENV-001 | La línea Node.js 22 quedó sustituida por Node.js 24.22.3 LTS | backend `283ba4b`; frontend `0b0bdeb`; Quality Check y Gitleaks aprobados | P1 | Resuelto | SPRINT-01 |
+| FE-001 | Dos archivos frontend superaban su máximo registrado | `MyOrdersPage.tsx` 353 → 299; `WarrantyPage.tsx` 699 → 662; frontend `360e448`; CI aprobado | P1 | Resuelto | SPRINT-01 |
+| FE-002 | La E2E de seguridad de cuenta no encontraba el encabezado ni la acción de cierre de acceso | frontend `360e448`; 57/57 E2E y CI aprobados | P1 | Resuelto | SPRINT-01 |
 | OPS-001 | No hay certificación vigente de staging, restore y proveedores externos | `SECURITY_STATUS.md` y runbooks | P0 para release | Pendiente | SPRINT-02 |
 | DOC-001 | Existían planes, reportes generados y fichas obsoletas en la raíz | auditoría Sprint 00 | P2 | Corregido localmente | SPRINT-00 |
 
@@ -113,8 +113,8 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 ## 15. Roadmap de sprints
 
 1. SPRINT-00 — auditoría y gobernanza documental: completado en `a2a8e6b`.
-2. SPRINT-01 — línea base reproducible y gates locales: activo; validación local
-   completa, pendiente de commits y CI.
+2. SPRINT-01 — línea base reproducible y gates locales: en revisión; validación
+   local y CI completas, pendiente de revisión y merge de PR.
 3. SPRINT-02 — integraciones externas y staging.
 4. SPRINT-03 — cierre y dictamen de producción.
 
@@ -122,13 +122,15 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 
 `SPRINT-01 — Recuperar una línea base reproducible`.
 
-- Estado: `IN_PROGRESS`.
+- Estado: `IN_REVIEW`.
 - Alcance: Node.js 24.22.3, instalación congelada, recuperación de gates
   frontend y validación completa local.
 - Resultado local: backend 175/175 suites y 902/902 pruebas; frontend
   `release:check`, `build:check`, lint y 57/57 E2E aprobadas. El `HEAD` frontend
   se revalidó en un clon temporal limpio con instalación congelada por lockfile.
-- Cierre pendiente: commits propietarios, ejecución CI y registro de sus hashes.
+- CI: Quality Check y Gitleaks aprobados en backend y frontend.
+- Cierre pendiente: revisión y merge de los PR; el preview Vercel requiere dar
+  acceso al autor Git en el proyecto externo.
 
 ## 17. Criterios de aceptación
 
@@ -187,22 +189,22 @@ dependencias y aprobación funcional.
 | Sprint | Estado | Evidencia | Commit de cierre |
 | --- | --- | --- | --- |
 | SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
-| SPRINT-01 | IN_PROGRESS | Backend `283ba4b`; frontend runtime `0b0bdeb`; gates frontend `360e448`; `HEAD` limpio validado | Pendiente de CI y cierre documental |
+| SPRINT-01 | IN_REVIEW | Backend `283ba4b`; frontend `0b0bdeb` y `360e448`; Quality Check y Gitleaks aprobados | Pendiente de revisión y merge |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 24. Bloqueos actuales
 
-- migración a Node.js 24.22.3 y gates recuperados pendientes de validación en CI;
+- preview Vercel frontend bloqueado porque `John-Helton` no tiene acceso al
+  proyecto de Vercel;
 - dependencias de infraestructura externa y staging no disponibles en esta
   revisión.
 
 ## 25. Próxima acción autorizada
 
-Revisar los diffs de los tres repositorios, separar los commits propietarios de
-SPRINT-00 y SPRINT-01, ejecutar CI y registrar los hashes resultantes antes de
-cerrar el sprint.
+Revisar y fusionar los PR de backend, frontend y plataforma. Resolver o aprobar
+explícitamente la excepción del preview Vercel antes de cerrar SPRINT-01.
 
 ## 26. Fuentes vigentes
 

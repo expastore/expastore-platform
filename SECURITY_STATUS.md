@@ -6,6 +6,23 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Adopción de Node.js 24.22.3 LTS
+
+- Fecha: 2026-11-29.
+- Backend y frontend quedaron alineados con Node.js `24.22.3` como versión
+  mínima y único major admitido (`>=24.22.3 <25`).
+- La configuración incluye `engines`, `.nvmrc`, CI, release checks y las
+  imágenes Docker del backend; Dependabot también vigila la imagen base.
+- Referencias: backend `283ba4b`; frontend `0b0bdeb` y `360e448`.
+- Validación local: instalación congelada, release checks, builds, 902 pruebas
+  backend y 57/57 E2E frontend.
+- Validación CI: backend Quality Check `46311712035` y Gitleaks `46311712083`;
+  frontend Quality Check `46311708769` y Gitleaks `46311708722`, todos
+  aprobados.
+- El preview frontend de Vercel no se generó porque el autor Git no tiene acceso
+  al proyecto de Vercel; es un pendiente operativo de permisos, no un fallo del
+  runtime ni de los gates de seguridad.
+
 ### Cupones: autorización granular, límites y contratos de error
 
 - Fecha: 2026-11-14.
@@ -142,19 +159,6 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
-
-### Adopción de Node.js 24.22.3 LTS
-
-Backend y frontend quedaron alineados localmente con Node.js `24.22.3` como
-versión mínima y único major admitido (`>=24.22.3 <25`). La configuración
-incluye `engines`, `.nvmrc`, CI, release checks y las imágenes Docker del
-backend; Dependabot también quedó preparado para vigilar la imagen base.
-
-La revalidación local con el binario oficial exacto aprobó `release:check`, build
-y 902 pruebas backend, además de `release:check`, `build:check`, lint y 57/57 E2E
-frontend. Referencias: backend `283ba4b`; frontend `0b0bdeb` y `360e448`. Esta
-migración permanece en “Pendiente” hasta que exista una ejecución CI verificable;
-los commits locales todavía no prueban el estado de la rama remota.
 
 ### Privacidad y disponibilidad de señales antifraude de cupones
 
