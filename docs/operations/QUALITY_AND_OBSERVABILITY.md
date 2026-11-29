@@ -1,6 +1,6 @@
 # Calidad operativa y observabilidad
 
-Fecha de vigencia: 2026-11-24.
+Fecha de vigencia: 2026-11-29.
 
 Este runbook define los controles transversales que deben cumplirse antes de
 publicar ExpaStore y la forma de revisar checkout, pagos, rendimiento y
@@ -63,8 +63,14 @@ considera listo si el presupuesto de bundle falla.
 ## Dependencias
 
 Backend y frontend tienen revisión automática semanal de dependencias npm y
-mensual de GitHub Actions mediante Dependabot. Las actualizaciones minor/patch
-se agrupan por dependencias de producción y desarrollo.
+mensual de GitHub Actions mediante Dependabot. El backend también revisa
+semanalmente la imagen base Docker. Las actualizaciones minor/patch se agrupan
+por dependencias de producción y desarrollo.
+
+El runtime soportado se fija en `.nvmrc` dentro de cada repositorio. CI debe leer
+ese archivo y las imágenes Docker deben usar la misma versión exacta. Cuando se
+actualice Node.js, se deben sincronizar `engines`, `.nvmrc`, CI, Docker y los
+release checks, y repetir las validaciones antes del rollout.
 
 Rutina recomendada:
 

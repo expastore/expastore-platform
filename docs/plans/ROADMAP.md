@@ -1,0 +1,56 @@
+# Roadmap transversal hacia producción
+
+Fecha de actualización: 2026-11-29.
+
+Este documento contiene únicamente trabajo futuro o pendiente de alcance
+transversal. Los planes ya ejecutados se conservan en Git; la implementación y
+sus contratos pertenecen a los repositorios de aplicación.
+
+## Prioridad inmediata
+
+### SPRINT-01 — Recuperar una línea base reproducible
+
+Objetivo: ejecutar todos los controles con el runtime soportado y cerrar las
+regresiones locales conocidas antes de evaluar un release.
+
+- validar con Node.js `24.22.3`, mínimo LTS fijado en ambos repositorios;
+- restaurar una instalación reproducible de dependencias;
+- corregir el crecimiento detectado por `check:code-health` en
+  `WarrantyPage.tsx` y `MyOrdersPage.tsx` sin mezclar cambios ajenos;
+- aprobar `release:check`, builds y pruebas E2E de ambos repositorios;
+- registrar hashes y resultados en `PROJECT_MASTER.md`.
+
+Criterio de salida: todos los gates locales pasan desde árboles limpios o se
+documenta una excepción aprobada con responsable y fecha.
+
+Estado al 2026-11-29: `IN_PROGRESS`. Las instalaciones con lockfile, los gates,
+builds, 175 suites/902 pruebas backend y 57 E2E frontend pasan localmente con
+Node.js `24.22.3`. Las regresiones FE-001 y FE-002 quedaron corregidas y
+revalidadas. El cierre permanece pendiente de commits propietarios, árboles
+limpios y una ejecución CI verificable.
+
+## Siguientes frentes
+
+### SPRINT-02 — Validaciones externas y staging
+
+- ejecutar SMTP/IMAP, Cloudinary, restore y tracking solo sobre recursos
+  descartables;
+- ejecutar `pnpm audit --audit-level=moderate` en un entorno confiable;
+- validar migraciones, backup y restore en staging;
+- ejecutar smoke autenticado de catálogo, carrito, checkout, pagos, pedidos y
+  administración;
+- actualizar `SECURITY_STATUS.md` únicamente con evidencia y commits.
+
+### SPRINT-03 — Cierre de producción
+
+- resolver los pendientes de privacidad y disponibilidad antifraude de
+  cupones;
+- definir y verificar observabilidad, alertas y rollback;
+- obtener aprobación funcional;
+- emitir dictamen `GO`, `CONDITIONAL GO` o `NO-GO` con evidencia del entorno.
+
+## Fuera del roadmap transversal
+
+Las refactorizaciones internas y contratos exclusivos de un repositorio deben
+planificarse en ese repositorio. Este roadmap no autoriza despliegues, cambios
+de datos ni ampliaciones funcionales.

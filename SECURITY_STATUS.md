@@ -1,6 +1,6 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-11-14
+Fecha de actualización: 2026-11-29
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
@@ -142,6 +142,19 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
+
+### Adopción de Node.js 24.22.3 LTS
+
+Backend y frontend quedaron alineados localmente con Node.js `24.22.3` como
+versión mínima y único major admitido (`>=24.22.3 <25`). La configuración
+incluye `engines`, `.nvmrc`, CI, release checks y las imágenes Docker del
+backend; Dependabot también quedó preparado para vigilar la imagen base.
+
+La revalidación local con el binario oficial exacto aprobó `release:check`, build
+y 902 pruebas backend, además de `release:check`, `build:check`, lint y 57/57 E2E
+frontend. Referencias: backend `283ba4b`; frontend `0b0bdeb` y `360e448`. Esta
+migración permanece en “Pendiente” hasta que exista una ejecución CI verificable;
+los commits locales todavía no prueban el estado de la rama remota.
 
 ### Privacidad y disponibilidad de señales antifraude de cupones
 
