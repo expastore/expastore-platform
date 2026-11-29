@@ -126,7 +126,8 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 - Alcance: Node.js 24.22.3, instalación congelada, recuperación de gates
   frontend y validación completa local.
 - Resultado local: backend 175/175 suites y 902/902 pruebas; frontend
-  `release:check`, `build:check`, lint y 57/57 E2E aprobadas.
+  `release:check`, `build:check`, lint y 57/57 E2E aprobadas. El `HEAD` frontend
+  se revalidó en un clon temporal limpio con instalación congelada por lockfile.
 - Cierre pendiente: commits propietarios, ejecución CI y registro de sus hashes.
 
 ## 17. Criterios de aceptación
@@ -186,15 +187,13 @@ dependencias y aprobación funcional.
 | Sprint | Estado | Evidencia | Commit de cierre |
 | --- | --- | --- | --- |
 | SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
-| SPRINT-01 | IN_PROGRESS | Backend `283ba4b`; frontend runtime `0b0bdeb`; gates frontend `360e448`; validación local completa | Pendiente de CI y cierre documental |
+| SPRINT-01 | IN_PROGRESS | Backend `283ba4b`; frontend runtime `0b0bdeb`; gates frontend `360e448`; `HEAD` limpio validado | Pendiente de CI y cierre documental |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 24. Bloqueos actuales
 
-- el frontend conserva cambios locales ajenos al alcance versionado de
-  SPRINT-01, por lo que su árbol todavía no está limpio;
 - migración a Node.js 24.22.3 y gates recuperados pendientes de validación en CI;
 - dependencias de infraestructura externa y staging no disponibles en esta
   revisión.

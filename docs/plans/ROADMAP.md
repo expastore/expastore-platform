@@ -26,8 +26,14 @@ documenta una excepción aprobada con responsable y fecha.
 Estado al 2026-11-29: `IN_PROGRESS`. Las instalaciones con lockfile, los gates,
 builds, 175 suites/902 pruebas backend y 57 E2E frontend pasan localmente con
 Node.js `24.22.3`. Las regresiones FE-001 y FE-002 quedaron corregidas y
-revalidadas. El cierre permanece pendiente de commits propietarios, árboles
-limpios y una ejecución CI verificable.
+revalidadas.
+
+Los commits propietarios quedaron creados como backend `283ba4b`, frontend
+runtime `0b0bdeb` y frontend gates `360e448`. El `HEAD` frontend se comprobó
+después en un clon temporal limpio: instalación congelada, gates, build y 57/57
+E2E aprobadas. El único criterio local pendiente es publicar la rama para obtener
+evidencia CI verificable; los demás cambios del árbol de trabajo frontend no
+forman parte de estos commits.
 
 ## Siguientes frentes
 
