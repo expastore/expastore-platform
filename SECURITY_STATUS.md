@@ -6,6 +6,27 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Auditoría y actualización de dependencias
+
+- Fecha: 2026-11-29.
+- Backend y frontend se actualizaron dentro de sus líneas compatibles; se
+  aplicaron overrides selectivos para dependencias transitivas con advisories.
+- `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
+  found` en ambos repositorios con Node.js `24.22.3` y pnpm `11.4.0`.
+- Referencias: backend `52e742b`; frontend `e358278`.
+- Validación backend: release check, arquitectura, code-health, OpenAPI/SDK y
+  175 suites con 902 pruebas aprobadas.
+- Validación frontend: instalación congelada y verificación del commit en clon
+  limpio, release check, arquitectura, code-health, build y 57/57 E2E.
+
+### Cloudinary con recurso descartable
+
+- Fecha: 2026-11-29.
+- El harness opt-in subió una imagen PNG de un píxel, verificó URL HTTPS y
+  `publicId`, y eliminó el recurso en la misma ejecución.
+- La ejecución usó la carpeta reservada `verification-disposable`; no quedó un
+  artefacto intencionalmente persistido.
+
 ### Adopción de Node.js 24.22.3 LTS
 
 - Fecha: 2026-11-29.
@@ -166,14 +187,17 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 Antes de cambiar el esquema o la política de disponibilidad se debe acordar con seguridad/privacidad: propósito y plazo de conservación, RBAC de reportes, tokenización o minimización, borrado verificable, observabilidad de fallos y criterio fail-open/fail-closed. La evidencia y clasificación completas están en `expastore-backend/docs/audits/2026-11-14-coupons-audit.md` (hallazgos CPN-09 y CPN-10).
 
-### Auditoría externa de dependencias backend
-
-El backend no ha sido validado contra el servicio externo de auditoría npm en este entorno. Ejecutar `pnpm audit --audit-level=moderate` en un entorno confiable antes del siguiente rollout productivo y documentar el resultado.
-
 ### Release readiness contra producción real
 
 `release-readiness-check.ts` valida condiciones locales y estructurales, pero no ejecuta una comprobación completa contra el despliegue productivo real. Mantener una validación post-deploy autenticada y separada.
 
 ### Integración SMTP real
 
-La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. El mismo criterio aplica a los harnesses preparados para Cloudinary, restore y tracking.
+La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. Cloudinary ya fue validado con upload/delete descartable; restore y tracking continúan pendientes de recursos descartables reales.
+
+### Staging, migraciones, restore y smoke autenticado
+
+No hay acceso ni configuración desechable de staging disponible en esta sesión.
+Antes del siguiente rollout se deben ejecutar migraciones, backup/restore y un
+smoke autenticado de catálogo, carrito, checkout, pagos, pedidos y
+administración contra ese entorno, sin reutilizar datos productivos.

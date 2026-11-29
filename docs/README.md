@@ -35,6 +35,7 @@ de seguridad en [`SECURITY_STATUS.md`](../SECURITY_STATUS.md).
 - [`audits/`](audits/): auditorías fechadas que no representan por sí solas el
   estado actual.
 - [`audits/2026-11-29-sprint-00-documentation-audit.md`](audits/2026-11-29-sprint-00-documentation-audit.md): última revisión documental.
+- [`audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md`](audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md): evidencia de dependencias y Cloudinary.
 
 ## Qué se retiró en el Sprint 00
 

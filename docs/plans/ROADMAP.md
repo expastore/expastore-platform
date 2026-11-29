@@ -48,6 +48,17 @@ Los demás cambios del árbol de trabajo frontend no forman parte de estos commi
   administración;
 - actualizar `SECURITY_STATUS.md` únicamente con evidencia y commits.
 
+Estado al 2026-11-29: `IN_PROGRESS`. Backend y frontend quedaron auditados con
+Node.js `24.22.3`; `pnpm audit --audit-level=moderate` no reporta
+vulnerabilidades conocidas. Los cambios están en backend `52e742b` y frontend
+`e358278`, con 902 pruebas backend, build frontend y 57/57 E2E aprobadas. El
+harness de Cloudinary completó upload HTTPS y delete del recurso descartable.
+
+Siguen pendientes SMTP/IMAP, restore, tracking, migraciones y smoke autenticado
+de staging. No se ejecutaron porque no hay credenciales ni recursos
+descartables configurados para esas superficies; tampoco se autorizó un
+despliegue nuevo.
+
 ### SPRINT-03 — Cierre de producción
 
 - resolver los pendientes de privacidad y disponibilidad antifraude de
