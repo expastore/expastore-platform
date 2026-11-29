@@ -10,8 +10,8 @@ del sprint en `docs/plans/ROADMAP.md`.
 
 ## Alcance
 
-- backend en `52e742b`;
-- frontend en `e358278`;
+- backend: dependencias `52e742b` y workflows `244b2ba`;
+- frontend: dependencias `e358278` y workflows `b87c729`;
 - Node.js `24.22.3` y pnpm `11.4.0`;
 - dependencias npm de ambos repositorios;
 - harness opt-in de Cloudinary con recurso descartable.
@@ -34,6 +34,12 @@ release check, arquitectura, code-health, build y 57/57 E2E. El commit frontend
 se instaló con lockfile congelado y se verificó en un clon temporal limpio para
 evitar que cambios locales ajenos influyeran en el resultado.
 
+GitHub Actions también se actualizó desde acciones con runtime Node 20 a
+`actions/checkout@v7`, `actions/setup-node@v7` y `pnpm/action-setup@v6`. La
+validación final aprobó backend Quality Check `46316015291` y Gitleaks
+`46316015285`, además de frontend Quality Check `46316024181` y Gitleaks
+`46316024170`, sin la advertencia de runtime anterior.
+
 ## Resultado de Cloudinary
 
 El harness subió un PNG de un píxel a la carpeta
@@ -48,4 +54,3 @@ El harness subió un PNG de un píxel a la carpeta
 - ejecutar backup/restore y migraciones en staging desechable;
 - verificar tracking con una guía o plantilla descartable;
 - ejecutar smoke autenticado de los flujos críticos en staging;
-- obtener CI verde para los commits de SPRINT-02.

@@ -55,8 +55,8 @@ desarrollo porque faltan verificaciones externas y de staging.
 
 | Área | Evidencia actual | Estado |
 | --- | --- | --- |
-| Backend local | Arquitectura, salud, tipado, audit y 902 pruebas aprobadas con Node.js 24.22.3 | Dependencias actualizadas en `52e742b`; pendiente CI del commit |
-| Frontend local | Release, arquitectura, salud, audit, build y 57/57 E2E aprobadas con Node.js 24.22.3 | Commit `e358278` validado en clon limpio; pendiente CI del commit |
+| Backend local | Arquitectura, salud, tipado, audit y 902 pruebas aprobadas con Node.js 24.22.3 | Dependencias `52e742b`, CI `244b2ba` y checks aprobados |
+| Frontend local | Release, arquitectura, salud, audit, build y 57/57 E2E aprobadas con Node.js 24.22.3 | Dependencias `e358278`, CI `b87c729` y checks aprobados |
 | Seguridad | Estado vivo en `SECURITY_STATUS.md` | Pendientes externos y de privacidad |
 | Operación | Runbooks y controles versionados | Sin certificación actual de entorno real |
 | Documentación | Depurada y reorganizada en Sprint 00 | Cambios locales pendientes de commit |
@@ -82,7 +82,7 @@ raíz.
 | ENV-001 | La línea Node.js 22 quedó sustituida por Node.js 24.22.3 LTS | backend `283ba4b`; frontend `0b0bdeb`; Quality Check y Gitleaks aprobados | P1 | Resuelto | SPRINT-01 |
 | FE-001 | Dos archivos frontend superaban su máximo registrado | `MyOrdersPage.tsx` 353 → 299; `WarrantyPage.tsx` 699 → 662; frontend `360e448`; CI aprobado | P1 | Resuelto | SPRINT-01 |
 | FE-002 | La E2E de seguridad de cuenta no encontraba el encabezado ni la acción de cierre de acceso | frontend `360e448`; 57/57 E2E y CI aprobados | P1 | Resuelto | SPRINT-01 |
-| DEP-001 | Los árboles de dependencias reportaban advisories conocidos | backend `52e742b`; frontend `e358278`; audit sin vulnerabilidades conocidas | P1 | Resuelto | SPRINT-02 |
+| DEP-001 | Los árboles de dependencias reportaban advisories conocidos | backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audit y CI aprobados | P1 | Resuelto | SPRINT-02 |
 | OPS-001 | No hay certificación vigente de staging, restore y varios proveedores externos | Cloudinary aprobado; `SECURITY_STATUS.md` y runbooks | P0 para release | Parcial | SPRINT-02 |
 | DOC-001 | Existían planes, reportes generados y fichas obsoletas en la raíz | auditoría Sprint 00 | P2 | Corregido localmente | SPRINT-00 |
 
@@ -129,10 +129,11 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 - Estado: `IN_PROGRESS`.
 - Completado: auditoría de dependencias sin vulnerabilidades conocidas en ambos
   repositorios y Cloudinary con upload/delete descartable.
-- Evidencia: backend `52e742b`, 175/175 suites y 902/902 pruebas; frontend
-  `e358278`, instalación congelada, build y 57/57 E2E en clon limpio.
-- Pendiente: CI de estos commits, SMTP/IMAP, restore, tracking, migraciones y
-  smoke autenticado de staging.
+- Evidencia: backend `52e742b`/`244b2ba`, 175/175 suites y 902/902 pruebas;
+  frontend `e358278`/`b87c729`, instalación congelada, build y 57/57 E2E en
+  clon limpio. Quality Check y Gitleaks aprobaron en ambos repositorios.
+- Pendiente: SMTP/IMAP, restore, tracking, migraciones y smoke autenticado de
+  staging.
 
 ## 17. Criterios de aceptación
 
@@ -166,7 +167,7 @@ abierto o exige una excepción aprobada.
 
 Estado actual: **NO-GO**. La línea base local con Node.js 24.22.3 está en verde,
 pero siguen bloqueando la recomendación: evidencia actual de staging, restore,
-proveedores externos pendientes, CI de SPRINT-02 y aprobación funcional.
+proveedores externos pendientes y aprobación funcional.
 
 ## 22. Registro de decisiones
 
@@ -191,7 +192,7 @@ proveedores externos pendientes, CI de SPRINT-02 y aprobación funcional.
 | --- | --- | --- | --- |
 | SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
 | SPRINT-01 | IN_REVIEW | Backend `283ba4b`; frontend `0b0bdeb` y `360e448`; Quality Check y Gitleaks aprobados | Pendiente de revisión y merge |
-| SPRINT-02 | IN_PROGRESS | Backend `52e742b`; frontend `e358278`; audits y Cloudinary aprobados | Pendiente de CI, staging y proveedores externos |
+| SPRINT-02 | IN_PROGRESS | Backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audits, CI y Cloudinary aprobados | Pendiente de staging y proveedores externos |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
@@ -205,10 +206,9 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 25. Próxima acción autorizada
 
-Publicar los commits de SPRINT-02 y verificar CI. Después, obtener recursos
-descartables y acceso de staging para SMTP/IMAP, restore, tracking, migraciones
-y smoke autenticado. SPRINT-01 permanece en revisión hasta fusionar sus PR y
-resolver o aprobar la excepción del preview Vercel.
+Obtener recursos descartables y acceso de staging para SMTP/IMAP, restore,
+tracking, migraciones y smoke autenticado. SPRINT-01 permanece en revisión
+hasta fusionar sus PR y resolver o aprobar la excepción del preview Vercel.
 
 ## 26. Fuentes vigentes
 

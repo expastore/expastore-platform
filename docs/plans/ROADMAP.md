@@ -51,8 +51,11 @@ Los demás cambios del árbol de trabajo frontend no forman parte de estos commi
 Estado al 2026-11-29: `IN_PROGRESS`. Backend y frontend quedaron auditados con
 Node.js `24.22.3`; `pnpm audit --audit-level=moderate` no reporta
 vulnerabilidades conocidas. Los cambios están en backend `52e742b` y frontend
-`e358278`, con 902 pruebas backend, build frontend y 57/57 E2E aprobadas. El
-harness de Cloudinary completó upload HTTPS y delete del recurso descartable.
+`e358278`, con 902 pruebas backend, build frontend y 57/57 E2E aprobadas. Los
+workflows pasaron a `actions/checkout@v7`, `actions/setup-node@v7` y
+`pnpm/action-setup@v6` en backend `244b2ba` y frontend `b87c729`. Quality Check
+y Gitleaks aprobaron los cuatro runs nuevos. El harness de Cloudinary completó
+upload HTTPS y delete del recurso descartable.
 
 Siguen pendientes SMTP/IMAP, restore, tracking, migraciones y smoke autenticado
 de staging. No se ejecutaron porque no hay credenciales ni recursos

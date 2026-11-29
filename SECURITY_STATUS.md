@@ -13,11 +13,17 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
   aplicaron overrides selectivos para dependencias transitivas con advisories.
 - `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
   found` en ambos repositorios con Node.js `24.22.3` y pnpm `11.4.0`.
-- Referencias: backend `52e742b`; frontend `e358278`.
+- Referencias de dependencias: backend `52e742b`; frontend `e358278`.
+- Los workflows dejaron las acciones con runtime Node 20 y adoptaron
+  `actions/checkout@v7`, `actions/setup-node@v7` y `pnpm/action-setup@v6` en
+  backend `244b2ba` y frontend `b87c729`.
 - Validación backend: release check, arquitectura, code-health, OpenAPI/SDK y
   175 suites con 902 pruebas aprobadas.
 - Validación frontend: instalación congelada y verificación del commit en clon
   limpio, release check, arquitectura, code-health, build y 57/57 E2E.
+- Validación CI final: backend Quality Check `46316015291` y Gitleaks
+  `46316015285`; frontend Quality Check `46316024181` y Gitleaks `46316024170`,
+  todos aprobados sin la advertencia anterior de runtime Node 20.
 
 ### Cloudinary con recurso descartable
 
