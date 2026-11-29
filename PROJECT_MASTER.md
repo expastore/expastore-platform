@@ -112,8 +112,7 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 
 ## 15. Roadmap de sprints
 
-1. SPRINT-00 — auditoría y gobernanza documental: entregables preparados,
-   pendiente de commit.
+1. SPRINT-00 — auditoría y gobernanza documental: completado en `a2a8e6b`.
 2. SPRINT-01 — línea base reproducible y gates locales: activo; validación local
    completa, pendiente de commits y CI.
 3. SPRINT-02 — integraciones externas y staging.
@@ -186,7 +185,7 @@ dependencias y aprobación funcional.
 
 | Sprint | Estado | Evidencia | Commit de cierre |
 | --- | --- | --- | --- |
-| SPRINT-00 | IN_REVIEW | Auditoría documental 2026-11-29 | Pendiente |
+| SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
 | SPRINT-01 | IN_PROGRESS | Backend `283ba4b`; frontend runtime `0b0bdeb`; gates frontend `360e448`; validación local completa | Pendiente de CI y cierre documental |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
@@ -194,7 +193,6 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 24. Bloqueos actuales
 
-- documentación transversal pendiente de commit en el repositorio raíz;
 - el frontend conserva cambios locales ajenos al alcance versionado de
   SPRINT-01, por lo que su árbol todavía no está limpio;
 - migración a Node.js 24.22.3 y gates recuperados pendientes de validación en CI;
