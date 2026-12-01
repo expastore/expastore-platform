@@ -224,7 +224,19 @@ La integración dispone ahora de un harness opt-in con TLS estricto, envío úni
 
 ### Staging, migraciones, restore y smoke autenticado
 
-No hay acceso ni configuración desechable de staging disponible en esta sesión.
-Antes del siguiente rollout se deben ejecutar migraciones, backup/restore y un
-smoke autenticado de catálogo, carrito, checkout, pagos, pedidos y
-administración contra ese entorno, sin reutilizar datos productivos.
+El acceso por CLI quedó verificado el 2026-11-30. Railway contiene entornos
+separados `production` y `staging`, pero no permite iniciar PostgreSQL, Redis ni
+backend porque el trial del workspace expiró y exige seleccionar un plan. Los
+dominios backend responden actualmente con `404` del fallback de Railway; no se
+aplicaron migraciones ni se modificaron volúmenes.
+
+Vercel sí aprobó un preview aislado del frontend `d59131c` con Node.js 24.x,
+pnpm `11.4.0` y URLs explícitas hacia el backend de staging: deployment
+`dpl_HaMPcpRrA5iCVsMhkHev8UeRzZLi`. El preview responde `200` con las cabeceras
+de seguridad esperadas, pero no permite un smoke funcional mientras el backend
+permanezca inactivo.
+
+Después de reactivar Railway se deben respaldar los datos de staging antes de
+migrar y ejecutar backup/restore, purga, alertas y un smoke autenticado de
+catálogo, carrito, checkout, pagos, pedidos y administración, sin reutilizar
+datos productivos.

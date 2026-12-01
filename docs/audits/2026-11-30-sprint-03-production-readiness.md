@@ -40,3 +40,17 @@ staging, proveedores externos, entrega de alertas ni aprobación funcional.
 Los controles de código están listos para revisión y staging. El dictamen sigue
 siendo `NO-GO`: la migración, purga, alertas, restore, integraciones externas y
 smoke autenticado requieren evidencia real antes de producción.
+
+## Intento de validación externa
+
+El 2026-11-30 se verificaron las sesiones CLI y los destinos reales. Vercel
+construyó el preview aislado `dpl_HaMPcpRrA5iCVsMhkHev8UeRzZLi` desde frontend
+`d59131c`; responde `200`, usa Node.js 24.x y su bundle apunta al backend de
+staging, no al API productivo.
+
+Railway confirmó el proyecto, los entornos separados y los servicios de
+backend, PostgreSQL y Redis. Ninguno está activo y el proveedor rechazó el
+redeploy antes de crear cambios porque el trial del workspace expiró. Los
+dominios de backend devuelven `404` de fallback. No se ejecutaron backup,
+migraciones, restore, purga, alertas ni smoke funcional. Esta evidencia mantiene
+el dictamen `NO-GO` hasta reactivar el plan y repetir el procedimiento.
