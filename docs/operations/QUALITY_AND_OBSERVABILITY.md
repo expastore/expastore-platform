@@ -1,6 +1,6 @@
 # Calidad operativa y observabilidad
 
-Fecha de vigencia: 2026-11-29.
+Fecha de vigencia: 2026-11-30.
 
 Este runbook define los controles transversales que deben cumplirse antes de
 publicar ExpaStore y la forma de revisar checkout, pagos, rendimiento y
@@ -48,6 +48,36 @@ Estos valores son alertas operativas, no cancelan solicitudes ni sustituyen un
 SLO. El buffer es local a cada proceso y se reinicia al desplegar; para análisis
 histórico se deben enviar los logs estructurados a la plataforma central de
 observabilidad.
+
+## Alertas mínimas de producción
+
+La plataforma de logs debe ingerir `stdout` del backend y conservar `requestId`,
+`event`, entorno y timestamp. Antes de un dictamen `GO` se deben crear y probar
+estas reglas:
+
+| Señal | Umbral inicial | Severidad | Acción |
+| --- | --- | --- | --- |
+| `COUPON_RISK_EVALUATION_FAILED` | una ocurrencia en 5 minutos | crítica | revisar PostgreSQL y mantener `deny_coupon`; no activar `allow_with_alert` sin excepción aprobada |
+| `COUPON_SECURITY_RETENTION_FAILED` | una ocurrencia diaria o dos ciclos consecutivos | alta | revisar scheduler líder y ejecutar la purga tras recuperar la base |
+| checkout `server_error` | más de 2% durante 5 minutos | crítica | detener rollout y revisar trazas por `requestId` |
+| pagos `server_error` | cualquier incremento sostenido durante 5 minutos | crítica | revisar proveedor y conciliación antes de reintentar |
+| p95 sobre presupuesto | tres ventanas consecutivas de 5 minutos | advertencia | revisar consultas, proveedor y capacidad |
+
+La verificación debe generar una alerta controlada en staging, registrar hora,
+captura o identificador del incidente y confirmar recepción por el canal de
+guardia. Definir la regla sin comprobar su entrega no cierra SPRINT-03.
+
+## Antifraude de cupones
+
+Los eventos nuevos tokenizan IP, documento, correo y teléfono con HMAC-SHA256.
+La retención se controla con `COUPON_SECURITY_RETENTION_DAYS` entre 1 y 90 días;
+el valor recomendado es 30. Producción debe declarar explícitamente
+`COUPON_RISK_FAILURE_MODE=deny_coupon`: una degradación rechaza solo el cupón y
+permite continuar el checkout sin descuento.
+
+`allow_with_alert` es una excepción temporal. Requiere responsable, motivo,
+hora de inicio, hora máxima de reversión y vigilancia activa del evento
+`COUPON_RISK_EVALUATION_FAILED`.
 
 ## Rendimiento frontend
 

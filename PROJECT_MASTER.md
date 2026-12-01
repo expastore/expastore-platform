@@ -120,20 +120,21 @@ repositorio deben registrarse allí, no duplicarse en este documento.
    local y CI completas, pendiente de revisión y merge de PR.
 3. SPRINT-02 — integraciones externas y staging: en progreso; auditoría de
    dependencias y Cloudinary completados.
-4. SPRINT-03 — cierre y dictamen de producción.
+4. SPRINT-03 — cierre y dictamen de producción: en progreso con controles
+   antifraude implementados y validación de entorno pendiente.
 
 ## 16. Sprint activo
 
-`SPRINT-02 — Validaciones externas y staging`.
+`SPRINT-03 — Cierre de producción`.
 
 - Estado: `IN_PROGRESS`.
-- Completado: auditoría de dependencias sin vulnerabilidades conocidas en ambos
-  repositorios y Cloudinary con upload/delete descartable.
-- Evidencia: backend `52e742b`/`244b2ba`, 175/175 suites y 902/902 pruebas;
-  frontend `e358278`/`b87c729`, instalación congelada, build y 57/57 E2E en
-  clon limpio. Quality Check y Gitleaks aprobaron en ambos repositorios.
-- Pendiente: SMTP/IMAP, restore, tracking, migraciones y smoke autenticado de
-  staging.
+- Completado: implementación backend de minimización HMAC, retención, purga y
+  política de degradación antifraude en `bfb215e`; definición transversal de
+  alertas y rollback.
+- Validación local: release checks, build, arquitectura, typecheck y 176 suites
+  con 906 pruebas backend.
+- Pendiente: CI del commit, aplicación de migración en staging, alertas reales,
+  SMTP/IMAP, restore, tracking, smoke autenticado y aprobación funcional.
 
 ## 17. Criterios de aceptación
 
@@ -193,6 +194,7 @@ proveedores externos pendientes y aprobación funcional.
 | SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
 | SPRINT-01 | IN_REVIEW | Backend `283ba4b`; frontend `0b0bdeb` y `360e448`; Quality Check y Gitleaks aprobados | Pendiente de revisión y merge |
 | SPRINT-02 | IN_PROGRESS | Backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audits, CI y Cloudinary aprobados | Pendiente de staging y proveedores externos |
+| SPRINT-03 | IN_PROGRESS | Backend `bfb215e`; controles antifraude y runbooks de alertas/rollback | Pendiente de CI y evidencia de entorno |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
@@ -206,9 +208,9 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 25. Próxima acción autorizada
 
-Obtener recursos descartables y acceso de staging para SMTP/IMAP, restore,
-tracking, migraciones y smoke autenticado. SPRINT-01 permanece en revisión
-hasta fusionar sus PR y resolver o aprobar la excepción del preview Vercel.
+Publicar `bfb215e`, verificar CI y aplicar la migración únicamente en staging
+con backup/restore comprobado. Después validar alertas, SMTP/IMAP, tracking y
+smoke autenticado antes de solicitar aprobación funcional.
 
 ## 26. Fuentes vigentes
 

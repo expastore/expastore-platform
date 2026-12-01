@@ -36,6 +36,7 @@ de seguridad en [`SECURITY_STATUS.md`](../SECURITY_STATUS.md).
   estado actual.
 - [`audits/2026-11-29-sprint-00-documentation-audit.md`](audits/2026-11-29-sprint-00-documentation-audit.md): última revisión documental.
 - [`audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md`](audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md): evidencia de dependencias y Cloudinary.
+- [`audits/2026-11-30-sprint-03-production-readiness.md`](audits/2026-11-30-sprint-03-production-readiness.md): controles antifraude, observabilidad y rollback.
 
 ## Qué se retiró en el Sprint 00
 

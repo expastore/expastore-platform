@@ -1,10 +1,26 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-11-29
+Fecha de actualización: 2026-11-30
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### Cupones: minimización, retención y degradación antifraude
+
+- Fecha: 2026-11-30.
+- Los eventos nuevos tokenizan IP, documento, correo y teléfono mediante
+  HMAC-SHA256 con separación por tipo; no escriben los valores normalizados.
+- La migración aditiva conserva los registros históricos hasta su vencimiento,
+  pero constraints `NOT VALID` impiden nuevas escrituras en las columnas de
+  texto incluso durante un rollback de aplicación.
+- La retención es configurable entre 1 y 90 días, con 30 días como valor
+  recomendado, y el scheduler purga los eventos vencidos.
+- Producción debe declarar una política: `deny_coupon` rechaza únicamente el
+  descuento ante degradación; `allow_with_alert` queda como excepción explícita.
+- Referencia backend: `bfb215e`.
+- Validación local: release checks, arquitectura, code-health, typecheck, build,
+  176 suites y 906 pruebas con Node.js `24.22.3`.
 
 ### Auditoría y actualización de dependencias
 
@@ -187,11 +203,12 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Pendiente
 
-### Privacidad y disponibilidad de señales antifraude de cupones
+### Despliegue de controles antifraude de cupones
 
-`coupon_security_events` conserva documento de facturación, correo y teléfono normalizados en campos consultables e indexados; solo la IP está hasheada. No se encontró una política técnica explícita de retención, minimización o purga para estos registros. Además, la evaluación antifraude permite continuar el checkout cuando falla la consulta de señales.
-
-Antes de cambiar el esquema o la política de disponibilidad se debe acordar con seguridad/privacidad: propósito y plazo de conservación, RBAC de reportes, tokenización o minimización, borrado verificable, observabilidad de fallos y criterio fail-open/fail-closed. La evidencia y clasificación completas están en `expastore-backend/docs/audits/2026-11-14-coupons-audit.md` (hallazgos CPN-09 y CPN-10).
+La implementación está commiteada y probada, pero aún falta aplicar la migración
+en staging, verificar que los eventos nuevos solo llenen columnas HMAC, observar
+una purga real y probar la entrega de alertas. CPN-09 y CPN-10 no se consideran
+cerrados en el entorno hasta obtener esa evidencia.
 
 ### Release readiness contra producción real
 

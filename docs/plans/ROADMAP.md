@@ -70,6 +70,18 @@ despliegue nuevo.
 - obtener aprobación funcional;
 - emitir dictamen `GO`, `CONDITIONAL GO` o `NO-GO` con evidencia del entorno.
 
+Estado al 2026-11-30: `IN_PROGRESS`. El backend `bfb215e` implementa HMAC para
+señales nuevas, retención configurable, purga automática y política explícita
+ante degradación. La migración es aditiva: conserva el histórico hasta su
+vencimiento y bloquea nuevas escrituras en las columnas de texto. La validación
+local aprobó release checks, build, arquitectura, typecheck y 176 suites con
+906 pruebas.
+
+Observabilidad, umbrales y rollback quedaron definidos en los runbooks. El
+dictamen permanece `NO-GO` hasta aplicar y verificar la migración en staging,
+probar entrega real de alertas, backup/restore, proveedores externos, smoke
+autenticado y aprobación funcional.
+
 ## Fuera del roadmap transversal
 
 Las refactorizaciones internas y contratos exclusivos de un repositorio deben
