@@ -18,9 +18,13 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
   recomendado, y el scheduler purga los eventos vencidos.
 - Producción debe declarar una política: `deny_coupon` rechaza únicamente el
   descuento ante degradación; `allow_with_alert` queda como excepción explícita.
-- Referencia backend: `bfb215e`.
+- Referencias backend: implementación `bfb215e`, Gitleaks sobre Node 24
+  `9618239` y ajuste de aislamiento de la prueba de migración `9bb1cfe`.
 - Validación local: release checks, arquitectura, code-health, typecheck, build,
   176 suites y 906 pruebas con Node.js `24.22.3`.
+- Validación CI: backend Quality Check `46561049234` y Gitleaks `46561048911`;
+  frontend Quality Check `46560294003` y Gitleaks `46560294168`, todos
+  aprobados. El frontend adoptó Gitleaks v3 en `d59131c`.
 
 ### Auditoría y actualización de dependencias
 

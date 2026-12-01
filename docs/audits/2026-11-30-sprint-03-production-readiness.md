@@ -10,7 +10,8 @@ transversal.
 
 ## Alcance
 
-- backend `bfb215e`;
+- backend `bfb215e`, `9618239` y `9bb1cfe`;
+- frontend `d59131c`, limitado al runtime Node 24 de Gitleaks;
 - privacidad y disponibilidad del antifraude de cupones;
 - definición de observabilidad, alertas y rollback;
 - Node.js `24.22.3` y pnpm `11.4.0`.
@@ -29,7 +30,10 @@ staging, proveedores externos, entrega de alertas ni aprobación funcional.
 - eventos estructurados para fallos de evaluación y retención;
 - release check exige política, retención y salt explícitos en producción;
 - release checks, arquitectura, code-health, typecheck y build aprobados;
-- suite completa: 176 suites y 906 pruebas aprobadas.
+- suite completa: 176 suites y 906 pruebas aprobadas;
+- backend Quality Check `46561049234` y Gitleaks `46561048911` aprobados;
+- frontend Quality Check `46560294003` y Gitleaks `46560294168` aprobados,
+  incluido el smoke E2E.
 
 ## Resultado
 

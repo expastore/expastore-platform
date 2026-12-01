@@ -1,6 +1,6 @@
 # Roadmap transversal hacia producción
 
-Fecha de actualización: 2026-11-29.
+Fecha de actualización: 2026-11-30.
 
 Este documento contiene únicamente trabajo futuro o pendiente de alcance
 transversal. Los planes ya ejecutados se conservan en Git; la implementación y
@@ -75,7 +75,11 @@ señales nuevas, retención configurable, purga automática y política explíci
 ante degradación. La migración es aditiva: conserva el histórico hasta su
 vencimiento y bloquea nuevas escrituras en las columnas de texto. La validación
 local aprobó release checks, build, arquitectura, typecheck y 176 suites con
-906 pruebas.
+906 pruebas. Gitleaks se actualizó a su runtime Node 24 en backend `9618239` y
+frontend `d59131c`; el ajuste de la prueba de migración quedó en backend
+`9bb1cfe`. Aprobaron backend Quality Check `46561049234` y Gitleaks
+`46561048911`, además de frontend Quality Check `46560294003` y Gitleaks
+`46560294168`.
 
 Observabilidad, umbrales y rollback quedaron definidos en los runbooks. El
 dictamen permanece `NO-GO` hasta aplicar y verificar la migración en staging,

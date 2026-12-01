@@ -1,12 +1,12 @@
 # PROJECT MASTER — ExpaStore
 
-Fecha de última actualización: 2026-11-29.
+Fecha de última actualización: 2026-11-30.
 
 ## 1. Resumen ejecutivo
 
 ExpaStore es una plataforma de comercio electrónico formada por dos repositorios
 independientes y un repositorio raíz de documentación transversal. La revisión
-del Sprint 00 confirma una base técnica avanzada, con 175 suites y 902 pruebas
+del Sprint 00 confirma una base técnica avanzada, con 176 suites y 906 pruebas
 backend aprobadas y una línea base local reproducible con Node.js 24.22.3. Esto
 no permite afirmar un porcentaje global de avance ni autorizar producción:
 faltan staging, restore, varios proveedores externos y aprobación funcional.
@@ -55,7 +55,7 @@ desarrollo porque faltan verificaciones externas y de staging.
 
 | Área | Evidencia actual | Estado |
 | --- | --- | --- |
-| Backend local | Arquitectura, salud, tipado, audit y 902 pruebas aprobadas con Node.js 24.22.3 | Dependencias `52e742b`, CI `244b2ba` y checks aprobados |
+| Backend local | Arquitectura, salud, tipado, audit y 906 pruebas aprobadas con Node.js 24.22.3 | Antifraude `bfb215e`, CI Node 24 `9618239`/`9bb1cfe` y checks aprobados |
 | Frontend local | Release, arquitectura, salud, audit, build y 57/57 E2E aprobadas con Node.js 24.22.3 | Dependencias `e358278`, CI `b87c729` y checks aprobados |
 | Seguridad | Estado vivo en `SECURITY_STATUS.md` | Pendientes externos y de privacidad |
 | Operación | Runbooks y controles versionados | Sin certificación actual de entorno real |
@@ -65,6 +65,8 @@ desarrollo porque faltan verificaciones externas y de staging.
 
 La evidencia de SPRINT-02 está en
 [`docs/audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md`](docs/audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md).
+La fotografía de SPRINT-03 está en
+[`docs/audits/2026-11-30-sprint-03-production-readiness.md`](docs/audits/2026-11-30-sprint-03-production-readiness.md).
 La evidencia, alcance y depuración documental de SPRINT-00 están en
 [`docs/audits/2026-11-29-sprint-00-documentation-audit.md`](docs/audits/2026-11-29-sprint-00-documentation-audit.md).
 Las auditorías anteriores se conservan como fotografías históricas.
@@ -89,8 +91,8 @@ raíz.
 ## 11. Vulnerabilidades y riesgos
 
 La fuente viva es [`SECURITY_STATUS.md`](SECURITY_STATUS.md). Permanecen abiertos
-la política de señales antifraude de cupones, validación productiva y pruebas
-SMTP/IMAP, restore y tracking reales. No se reclasificó ningún
+el despliegue y la validación real de señales antifraude de cupones, además de
+pruebas SMTP/IMAP, restore y tracking reales. No se reclasificó ningún
 hallazgo como resuelto sin commit y evidencia.
 
 ## 12. Deuda técnica
@@ -133,7 +135,9 @@ repositorio deben registrarse allí, no duplicarse en este documento.
   alertas y rollback.
 - Validación local: release checks, build, arquitectura, typecheck y 176 suites
   con 906 pruebas backend.
-- Pendiente: CI del commit, aplicación de migración en staging, alertas reales,
+- Validación CI: backend Quality Check `46561049234` y Gitleaks `46561048911`;
+  frontend Quality Check `46560294003` y Gitleaks `46560294168`, aprobados.
+- Pendiente: aplicación de migración en staging, alertas reales,
   SMTP/IMAP, restore, tracking, smoke autenticado y aprobación funcional.
 
 ## 17. Criterios de aceptación
@@ -141,7 +145,7 @@ repositorio deben registrarse allí, no duplicarse en este documento.
 - Node.js 24.22.3 utilizado en backend y frontend;
 - `pnpm install --frozen-lockfile` aprobado en ambos repositorios;
 - arquitectura, salud, tipado, lint, release checks y builds aprobados;
-- 175 suites y 902 pruebas backend aprobadas;
+- 176 suites y 906 pruebas backend aprobadas;
 - 57 pruebas E2E frontend aprobadas;
 - commits propietarios y CI verificable registrados antes del cierre.
 
@@ -194,7 +198,7 @@ proveedores externos pendientes y aprobación funcional.
 | SPRINT-00 | COMPLETE | Auditoría documental 2026-11-29 | `a2a8e6b` |
 | SPRINT-01 | IN_REVIEW | Backend `283ba4b`; frontend `0b0bdeb` y `360e448`; Quality Check y Gitleaks aprobados | Pendiente de revisión y merge |
 | SPRINT-02 | IN_PROGRESS | Backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audits, CI y Cloudinary aprobados | Pendiente de staging y proveedores externos |
-| SPRINT-03 | IN_PROGRESS | Backend `bfb215e`; controles antifraude y runbooks de alertas/rollback | Pendiente de CI y evidencia de entorno |
+| SPRINT-03 | IN_PROGRESS | Backend `bfb215e`/`9618239`/`9bb1cfe`; frontend `d59131c`; CI aprobada; controles antifraude y runbooks | Pendiente de evidencia de entorno |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
@@ -208,9 +212,9 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 25. Próxima acción autorizada
 
-Publicar `bfb215e`, verificar CI y aplicar la migración únicamente en staging
-con backup/restore comprobado. Después validar alertas, SMTP/IMAP, tracking y
-smoke autenticado antes de solicitar aprobación funcional.
+Aplicar la migración únicamente en staging con backup/restore comprobado.
+Después validar alertas, SMTP/IMAP, tracking y smoke autenticado antes de
+solicitar aprobación funcional.
 
 ## 26. Fuentes vigentes
 
