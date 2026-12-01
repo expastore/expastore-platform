@@ -39,8 +39,10 @@ pnpm run dev
 
 ## Documentación clave
 
+- [Estado maestro y roadmap](./PROJECT_MASTER.md)
 - [Índice de documentación transversal](./docs/README.md)
 - [Runbook de despliegue](./docs/operations/DEPLOY_RUNBOOK.md)
+- [Calidad operativa y observabilidad](./docs/operations/QUALITY_AND_OBSERVABILITY.md)
 - [Estado de seguridad](./SECURITY_STATUS.md)
 - [Auditorías históricas](./docs/audits/)
 

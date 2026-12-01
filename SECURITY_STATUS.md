@@ -1,10 +1,74 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-11-14
+Fecha de actualización: 2026-11-30
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### Cupones: minimización, retención y degradación antifraude
+
+- Fecha: 2026-11-30.
+- Los eventos nuevos tokenizan IP, documento, correo y teléfono mediante
+  HMAC-SHA256 con separación por tipo; no escriben los valores normalizados.
+- La migración aditiva conserva los registros históricos hasta su vencimiento,
+  pero constraints `NOT VALID` impiden nuevas escrituras en las columnas de
+  texto incluso durante un rollback de aplicación.
+- La retención es configurable entre 1 y 90 días, con 30 días como valor
+  recomendado, y el scheduler purga los eventos vencidos.
+- Producción debe declarar una política: `deny_coupon` rechaza únicamente el
+  descuento ante degradación; `allow_with_alert` queda como excepción explícita.
+- Referencias backend: implementación `bfb215e`, Gitleaks sobre Node 24
+  `9618239` y ajuste de aislamiento de la prueba de migración `9bb1cfe`.
+- Validación local: release checks, arquitectura, code-health, typecheck, build,
+  176 suites y 906 pruebas con Node.js `24.22.3`.
+- Validación CI: backend Quality Check `46561049234` y Gitleaks `46561048911`;
+  frontend Quality Check `46560294003` y Gitleaks `46560294168`, todos
+  aprobados. El frontend adoptó Gitleaks v3 en `d59131c`.
+
+### Auditoría y actualización de dependencias
+
+- Fecha: 2026-11-29.
+- Backend y frontend se actualizaron dentro de sus líneas compatibles; se
+  aplicaron overrides selectivos para dependencias transitivas con advisories.
+- `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
+  found` en ambos repositorios con Node.js `24.22.3` y pnpm `11.4.0`.
+- Referencias de dependencias: backend `52e742b`; frontend `e358278`.
+- Los workflows dejaron las acciones con runtime Node 20 y adoptaron
+  `actions/checkout@v7`, `actions/setup-node@v7` y `pnpm/action-setup@v6` en
+  backend `244b2ba` y frontend `b87c729`.
+- Validación backend: release check, arquitectura, code-health, OpenAPI/SDK y
+  175 suites con 902 pruebas aprobadas.
+- Validación frontend: instalación congelada y verificación del commit en clon
+  limpio, release check, arquitectura, code-health, build y 57/57 E2E.
+- Validación CI final: backend Quality Check `46316015291` y Gitleaks
+  `46316015285`; frontend Quality Check `46316024181` y Gitleaks `46316024170`,
+  todos aprobados sin la advertencia anterior de runtime Node 20.
+
+### Cloudinary con recurso descartable
+
+- Fecha: 2026-11-29.
+- El harness opt-in subió una imagen PNG de un píxel, verificó URL HTTPS y
+  `publicId`, y eliminó el recurso en la misma ejecución.
+- La ejecución usó la carpeta reservada `verification-disposable`; no quedó un
+  artefacto intencionalmente persistido.
+
+### Adopción de Node.js 24.22.3 LTS
+
+- Fecha: 2026-11-29.
+- Backend y frontend quedaron alineados con Node.js `24.22.3` como versión
+  mínima y único major admitido (`>=24.22.3 <25`).
+- La configuración incluye `engines`, `.nvmrc`, CI, release checks y las
+  imágenes Docker del backend; Dependabot también vigila la imagen base.
+- Referencias: backend `283ba4b`; frontend `0b0bdeb` y `360e448`.
+- Validación local: instalación congelada, release checks, builds, 902 pruebas
+  backend y 57/57 E2E frontend.
+- Validación CI: backend Quality Check `46311712035` y Gitleaks `46311712083`;
+  frontend Quality Check `46311708769` y Gitleaks `46311708722`, todos
+  aprobados.
+- El preview frontend de Vercel no se generó porque el autor Git no tiene acceso
+  al proyecto de Vercel; es un pendiente operativo de permisos, no un fallo del
+  runtime ni de los gates de seguridad.
 
 ### Cupones: autorización granular, límites y contratos de error
 
@@ -143,15 +207,12 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Pendiente
 
-### Privacidad y disponibilidad de señales antifraude de cupones
+### Despliegue de controles antifraude de cupones
 
-`coupon_security_events` conserva documento de facturación, correo y teléfono normalizados en campos consultables e indexados; solo la IP está hasheada. No se encontró una política técnica explícita de retención, minimización o purga para estos registros. Además, la evaluación antifraude permite continuar el checkout cuando falla la consulta de señales.
-
-Antes de cambiar el esquema o la política de disponibilidad se debe acordar con seguridad/privacidad: propósito y plazo de conservación, RBAC de reportes, tokenización o minimización, borrado verificable, observabilidad de fallos y criterio fail-open/fail-closed. La evidencia y clasificación completas están en `expastore-backend/docs/audits/2026-11-14-coupons-audit.md` (hallazgos CPN-09 y CPN-10).
-
-### Auditoría externa de dependencias backend
-
-El backend no ha sido validado contra el servicio externo de auditoría npm en este entorno. Ejecutar `pnpm audit --audit-level=moderate` en un entorno confiable antes del siguiente rollout productivo y documentar el resultado.
+La implementación está commiteada y probada, pero aún falta aplicar la migración
+en staging, verificar que los eventos nuevos solo llenen columnas HMAC, observar
+una purga real y probar la entrega de alertas. CPN-09 y CPN-10 no se consideran
+cerrados en el entorno hasta obtener esa evidencia.
 
 ### Release readiness contra producción real
 
@@ -159,4 +220,11 @@ El backend no ha sido validado contra el servicio externo de auditoría npm en e
 
 ### Integración SMTP real
 
-La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. El mismo criterio aplica a los harnesses preparados para Cloudinary, restore y tracking.
+La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. Cloudinary ya fue validado con upload/delete descartable; restore y tracking continúan pendientes de recursos descartables reales.
+
+### Staging, migraciones, restore y smoke autenticado
+
+No hay acceso ni configuración desechable de staging disponible en esta sesión.
+Antes del siguiente rollout se deben ejecutar migraciones, backup/restore y un
+smoke autenticado de catálogo, carrito, checkout, pagos, pedidos y
+administración contra ese entorno, sin reutilizar datos productivos.
