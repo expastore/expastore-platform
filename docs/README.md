@@ -1,6 +1,6 @@
 # Documentación transversal de ExpaStore
 
-Fecha de actualización: 2026-11-29.
+Fecha de actualización: 2026-12-02.
 
 Esta carpeta contiene únicamente documentación que cruza backend y frontend.
 El estado general vive en [`PROJECT_MASTER.md`](../PROJECT_MASTER.md) y el estado
@@ -37,6 +37,7 @@ de seguridad en [`SECURITY_STATUS.md`](../SECURITY_STATUS.md).
 - [`audits/2026-11-29-sprint-00-documentation-audit.md`](audits/2026-11-29-sprint-00-documentation-audit.md): última revisión documental.
 - [`audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md`](audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md): evidencia de dependencias y Cloudinary.
 - [`audits/2026-11-30-sprint-03-production-readiness.md`](audits/2026-11-30-sprint-03-production-readiness.md): controles antifraude, observabilidad y rollback.
+- [`audits/2026-12-02-second-integral-audit.md`](audits/2026-12-02-second-integral-audit.md): segunda auditoría integral, remediaciones locales y deuda restante.
 
 ## Qué se retiró en el Sprint 00
 

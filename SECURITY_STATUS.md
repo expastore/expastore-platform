@@ -1,10 +1,32 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-11-30
+Fecha de actualización: 2026-12-02
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### React Router sin advisories conocidos
+
+- Fecha: 2026-12-02.
+- El frontend actualizó `react-router-dom` y su dependencia `react-router` de
+  `7.18.3` a `7.18.5`, cerrando dos advisories altos y uno moderado reportados
+  por `pnpm audit`.
+- Referencia frontend: `c422da2`.
+- Validación local con Node.js `24.22.3` y pnpm `11.4.0`: audit sin
+  vulnerabilidades conocidas, release check, arquitectura, code-health,
+  typecheck, lint estricto, build, presupuesto de bundle y 57/57 E2E.
+
+### Minimización de datos personales en logs
+
+- Fecha: 2026-12-02.
+- Los dos loggers backend comparten ahora una frontera de redacción que conserva
+  la protección de credenciales, claves, tarjetas, CVV y SSN, y añade correo,
+  remitente/destinatario, teléfono, documento e IP.
+- `requestId` y `userId` permanecen disponibles para correlación operativa.
+- Referencia backend: `0fa7e46`.
+- Validación local: 14 regresiones focalizadas, typecheck, arquitectura y
+  code-health aprobados. La suite completa se repitió al cierre de la auditoría.
 
 ### Cupones: minimización, retención y degradación antifraude
 

@@ -1,6 +1,6 @@
 # Roadmap transversal hacia producción
 
-Fecha de actualización: 2026-11-30.
+Fecha de actualización: 2026-12-02.
 
 Este documento contiene únicamente trabajo futuro o pendiente de alcance
 transversal. Los planes ya ejecutados se conservan en Git; la implementación y
@@ -91,3 +91,15 @@ autenticado y aprobación funcional.
 Las refactorizaciones internas y contratos exclusivos de un repositorio deben
 planificarse en ese repositorio. Este roadmap no autoriza despliegues, cambios
 de datos ni ampliaciones funcionales.
+
+## Segunda auditoría integral — 2026-12-02
+
+- SPRINT-08 cerró los advisories de React Router en frontend `c422da2`.
+- SPRINT-09 minimizó PII en logs backend `0fa7e46`.
+- SPRINT-10 investigó el aviso de handle abierto de Jest y lo clasificó como
+  falso positivo reproducible; no se creó un cambio artificial para silenciarlo.
+- SPRINT-11 registra evidencia transversal en la auditoría fechada.
+
+Permanecen en backlog la decisión contractual sobre rutas bancarias ambiguas
+para generadores OpenAPI, la descomposición progresiva de archivos grandes y
+las verificaciones externas ya descritas. El dictamen sigue siendo `NO-GO`.

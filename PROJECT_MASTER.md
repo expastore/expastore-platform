@@ -1,6 +1,6 @@
 # PROJECT MASTER — ExpaStore
 
-Fecha de última actualización: 2026-11-30.
+Fecha de última actualización: 2026-12-02.
 
 ## 1. Resumen ejecutivo
 
@@ -42,8 +42,9 @@ el código, las migraciones ni la documentación interna de cada repositorio.
 
 ## 6. Arquitectura actual
 
-El backend migra por módulos hacia Ports & Adapters con guardrails propios. El
-frontend migra progresivamente a Feature-Sliced Design. Las fuentes canónicas
+El backend migra por módulos hacia Ports & Adapters con guardrails propios. La
+migración frontend a Feature-Sliced Design terminó y sus límites están
+protegidos por gates. Las fuentes canónicas
 son la documentación de arquitectura de cada repositorio y
 `expastore-backend/openapi/openapi.yaml` para HTTP.
 
@@ -56,7 +57,7 @@ desarrollo porque faltan verificaciones externas y de staging.
 | Área | Evidencia actual | Estado |
 | --- | --- | --- |
 | Backend local | Arquitectura, salud, tipado, audit y 906 pruebas aprobadas con Node.js 24.22.3 | Antifraude `bfb215e`, CI Node 24 `9618239`/`9bb1cfe` y checks aprobados |
-| Frontend local | Release, arquitectura, salud, audit, build y 57/57 E2E aprobadas con Node.js 24.22.3 | Dependencias `e358278`, CI `b87c729` y checks aprobados |
+| Frontend local | Release, arquitectura, salud, audit, build y 57/57 E2E aprobadas con Node.js 24.22.3 | React Router corregido en `c422da2`; checks aprobados |
 | Seguridad | Estado vivo en `SECURITY_STATUS.md` | Pendientes externos y de privacidad |
 | Operación | Runbooks y controles versionados | Sin certificación actual de entorno real |
 | Documentación | Depurada y reorganizada en Sprint 00 | Cambios locales pendientes de commit |
@@ -67,6 +68,8 @@ La evidencia de SPRINT-02 está en
 [`docs/audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md`](docs/audits/2026-11-29-sprint-02-dependencies-and-cloudinary.md).
 La fotografía de SPRINT-03 está en
 [`docs/audits/2026-11-30-sprint-03-production-readiness.md`](docs/audits/2026-11-30-sprint-03-production-readiness.md).
+La segunda auditoría integral está en
+[`docs/audits/2026-12-02-second-integral-audit.md`](docs/audits/2026-12-02-second-integral-audit.md).
 La evidencia, alcance y depuración documental de SPRINT-00 están en
 [`docs/audits/2026-11-29-sprint-00-documentation-audit.md`](docs/audits/2026-11-29-sprint-00-documentation-audit.md).
 Las auditorías anteriores se conservan como fotografías históricas.
@@ -87,6 +90,8 @@ raíz.
 | DEP-001 | Los árboles de dependencias reportaban advisories conocidos | backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audit y CI aprobados | P1 | Resuelto | SPRINT-02 |
 | OPS-001 | No hay certificación vigente de staging, restore y varios proveedores externos | Cloudinary aprobado; `SECURITY_STATUS.md` y runbooks | P0 para release | Parcial | SPRINT-02 |
 | DOC-001 | Existían planes, reportes generados y fichas obsoletas en la raíz | auditoría Sprint 00 | P2 | Corregido localmente | SPRINT-00 |
+| DEP-002 | React Router 7.18.3 reportaba dos advisories altos y uno moderado | frontend `c422da2`; audit, gates, build y 57 E2E | P1 | Resuelto | SPRINT-08 |
+| LOG-001 | Los loggers podían conservar PII operativa | backend `0fa7e46`; regresiones focalizadas y gates | P1 | Resuelto | SPRINT-09 |
 
 ## 11. Vulnerabilidades y riesgos
 
@@ -98,7 +103,8 @@ hallazgo como resuelto sin commit y evidencia.
 ## 12. Deuda técnica
 
 - deuda de tamaño controlada por guardrails en ambos repositorios;
-- migración frontend FSD todavía incremental;
+- archivos grandes pendientes de descomposición incremental;
+- ambigüedad de paths bancarios advertida por el generador OpenAPI;
 - observabilidad en memoria local requiere plataforma central para histórico;
 - validaciones externas requieren recursos descartables reales.
 
@@ -124,6 +130,10 @@ repositorio deben registrarse allí, no duplicarse en este documento.
    dependencias y Cloudinary completados.
 4. SPRINT-03 — cierre y dictamen de producción: en progreso con controles
    antifraude implementados y validación de entorno pendiente.
+5. SPRINT-08 — dependencia vulnerable de routing: completado.
+6. SPRINT-09 — minimización de PII en logs: completado.
+7. SPRINT-10 — investigación de handle Jest: falso positivo documentado.
+8. SPRINT-11 — evidencia de segunda auditoría: completado localmente.
 
 ## 16. Sprint activo
 
@@ -199,6 +209,9 @@ proveedores externos pendientes y aprobación funcional.
 | SPRINT-01 | IN_REVIEW | Backend `283ba4b`; frontend `0b0bdeb` y `360e448`; Quality Check y Gitleaks aprobados | Pendiente de revisión y merge |
 | SPRINT-02 | IN_PROGRESS | Backend `52e742b`/`244b2ba`; frontend `e358278`/`b87c729`; audits, CI y Cloudinary aprobados | Pendiente de staging y proveedores externos |
 | SPRINT-03 | IN_PROGRESS | Backend `bfb215e`/`9618239`/`9bb1cfe`; frontend `d59131c`; CI aprobada; controles antifraude y runbooks | Pendiente de evidencia de entorno |
+| SPRINT-08 | COMPLETE | Frontend `c422da2`; audit limpio, gates, build y 57 E2E | `c422da2` |
+| SPRINT-09 | COMPLETE | Backend `0fa7e46`; redacción de PII y 14 regresiones focalizadas | `0fa7e46` |
+| SPRINT-10 | REVIEWED | Aviso reproducido con cierres alternativos; proceso termina en 0 | Sin commit: falso positivo documentado |
 
 Los trabajos anteriores conservan sus commits en los tres repositorios, pero no
 se reinterpretan retroactivamente como sprints de esta gobernanza.
