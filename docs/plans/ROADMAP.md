@@ -1,6 +1,6 @@
 # Roadmap transversal hacia producción
 
-Fecha de actualización: 2026-12-02.
+Fecha de actualización: 2026-12-05.
 
 Este documento contiene únicamente trabajo futuro o pendiente de alcance
 transversal. Los planes ya ejecutados se conservan en Git; la implementación y
@@ -100,6 +100,13 @@ de datos ni ampliaciones funcionales.
   falso positivo reproducible; no se creó un cambio artificial para silenciarlo.
 - SPRINT-11 registra evidencia transversal en la auditoría fechada.
 
-Permanecen en backlog la decisión contractual sobre rutas bancarias ambiguas
-para generadores OpenAPI, la descomposición progresiva de archivos grandes y
-las verificaciones externas ya descritas. El dictamen sigue siendo `NO-GO`.
+La ambigüedad contractual de rutas bancarias quedó resuelta en backend
+`85da5fc`. La preparación local de resiliencia, restauración, límites de abuso,
+contrato y suites quedó cerrada con la evidencia de
+`docs/audits/2026-12-05-local-readiness.md`.
+
+Permanecen en backlog la descomposición progresiva de archivos grandes y las
+verificaciones externas ya descritas. No queda un hallazgo local conocido que
+bloquee encender staging, pero el dictamen de producción sigue siendo `NO-GO`
+hasta completar migraciones, restore, alertas, proveedores y smoke autenticado
+en infraestructura real.

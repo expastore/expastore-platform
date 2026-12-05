@@ -1,10 +1,40 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-12-02
+Fecha de actualización: 2026-12-05
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### Preparación local de resiliencia, abuso y recuperación
+
+- Fecha: 2026-12-05.
+- El backend expone probes separados de vida y disponibilidad, comprueba
+  PostgreSQL y Redis, limita tiempos y reutilización de sockets, y aplica
+  límites de profundidad, nodos y tamaño a cuerpos JSON.
+- El rate limit distribuido se verificó con dos instancias Express contra el
+  mismo Redis: las tres primeras solicitudes fueron aceptadas y la cuarta fue
+  bloqueada con `429`.
+- Una base PostgreSQL vacía aplicó 166 migraciones; el backup binario se
+  restauró en otra base con 80 tablas públicas, 166 entradas del ledger y cero
+  migraciones pendientes en ambos lados.
+- La imagen Docker vigente alcanzó `healthy`. Tras terminar deliberadamente el
+  proceso Node, la política de reinicio elevó el contador de 0 a 1 y el probe
+  volvió a `ready`. También se corrigió un handler global que podía conservar
+  un proceso zombi ante errores fatales durante el bootstrap.
+- La prueba HTTP local completó 1.000 solicitudes con concurrencia 50, cero
+  fallos, 2.597,8 solicitudes/s, p95 de 35,8 ms y p99 de 67,3 ms. Estas cifras
+  son evidencia funcional local, no una capacidad garantizada de producción.
+- Se retiró la ruta administrativa bancaria duplicada y el contrato OpenAPI
+  quedó en 513 operaciones sin nuevas discrepancias ni cambios incompatibles.
+- Referencias backend: `4542689`, `8b455f4` y `85da5fc`. Referencia frontend:
+  `13cfd43`.
+- Validación final: backend con release check, arquitectura, code-health,
+  guard SQL, OpenAPI/SDK, build, audit sin vulnerabilidades conocidas y 184
+  suites/926 pruebas; frontend con arquitectura, code-health, typecheck, lint
+  estricto, build, audit sin vulnerabilidades conocidas y 57/57 E2E.
+- Evidencia detallada:
+  [auditoría local del 2026-12-05](docs/audits/2026-12-05-local-readiness.md).
 
 ### React Router sin advisories conocidos
 
