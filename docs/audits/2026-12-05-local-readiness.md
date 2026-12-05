@@ -50,7 +50,12 @@ el proceso. La regresión está cubierta por prueba.
 - arquitectura, code-health, typecheck y lint estricto: aprobados;
 - build de producción: aprobado;
 - `pnpm audit --audit-level=high`: sin vulnerabilidades conocidas;
-- Playwright: 57 de 57 escenarios E2E aprobados.
+- Vitest/Testing Library: 78 pruebas unitarias y de integración aprobadas;
+- cobertura del núcleo crítico: 96,32% statements, 91,27% branches, 100%
+  functions y 97% lines, con umbrales obligatorios en CI;
+- Playwright: 57 de 57 escenarios E2E aprobados;
+- GitHub Actions sobre frontend `95dce42`: CI `47569805075` y Secret Scan
+  `47569805118`, ambos aprobados.
 
 ## Seguridad revisada
 

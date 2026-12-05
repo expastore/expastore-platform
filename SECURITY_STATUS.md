@@ -6,6 +6,25 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Pirámide de pruebas y cobertura del frontend
+
+- Fecha: 2026-12-05.
+- Se incorporaron Vitest, Testing Library, jsdom y cobertura V8 para separar
+  pruebas unitarias/de integración de los flujos completos de Playwright.
+- El núcleo crítico cubierto incluye checkout, pricing, autorización
+  administrativa, guards de rutas, matriz de variantes, sanitización,
+  validaciones ecuatorianas, errores HTTP y componentes base.
+- 78 pruebas unitarias/de integración aprobaron con 96,32% de statements,
+  91,27% de branches, 100% de functions y 97% de lines. CI impide bajar de
+  90% en statements/functions/lines y 85% en branches sobre ese núcleo.
+- Las 57 pruebas E2E continuaron verdes. Arquitectura FSD, code-health,
+  typecheck, lint estricto, build, presupuesto de bundle y audit también
+  aprobaron.
+- Las pruebas detectaron que `escapeHtml` no escapaba cuatro metacaracteres a
+  pesar de su contrato; la implementación y su regresión quedaron corregidas.
+- Referencia frontend: `95dce42`. CI `47569805075` y Secret Scan
+  `47569805118`, ambos aprobados.
+
 ### Preparación local de resiliencia, abuso y recuperación
 
 - Fecha: 2026-12-05.
