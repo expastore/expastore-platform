@@ -2,6 +2,8 @@
 
 Secuencia operativa vigente para deploy, validacion y rollback.
 
+Fecha de actualización: 2026-11-30.
+
 ## Pre-release
 
 ### Frontend
@@ -24,6 +26,19 @@ pnpm run test:ci
 ```
 
 ## Deploy manual
+
+Antes de desplegar el backend que contiene `bfb215e`:
+
+1. confirmar backup reciente y restore probado en un entorno descartable;
+2. configurar `COUPON_HASH_SALT` con al menos 32 caracteres,
+   `COUPON_RISK_FAILURE_MODE=deny_coupon` y
+   `COUPON_SECURITY_RETENTION_DAYS=30`;
+3. ejecutar la migración en staging y verificar las tres columnas `*_hash` y
+   los constraints `chk_coupon_security_*_plaintext_null`;
+4. confirmar que los registros históricos siguen presentes y que una escritura
+   nueva nunca llena las columnas antiguas;
+5. desplegar la aplicación y comprobar que el scheduler registra la purga sin
+   `COUPON_SECURITY_RETENTION_FAILED`.
 
 ### Frontend en Vercel
 
@@ -113,6 +128,18 @@ curl -I https://api.expastore.com/health
 2. Revertir al deployment estable anterior desde el historial.
 3. Confirmar que las variables de entorno no cambiaron entre releases.
 4. Validar `GET /health` y logs de arranque.
+
+Para el cambio antifraude de `bfb215e`, el rollback es de aplicación, no de la
+migración: no ejecutar el `down` mientras existan eventos o un deployment capaz
+de procesar cupones. La migración es aditiva y sus constraints impiden que un
+binario anterior vuelva a persistir documento, correo o teléfono en texto. Un
+binario anterior no generará señales nuevas compatibles; por eso el rollback
+solo puede ser temporal. Si no es posible avanzar de nuevo con rapidez,
+desactivar administrativamente los cupones antes de reabrir checkout con ellos.
+
+Tras cualquier rollback, validar `GET /health`, un checkout sin cupón, un
+checkout con cupón controlado y la ausencia de PII nueva en
+`coupon_security_events`.
 
 ## Incidentes de configuracion frecuentes
 
