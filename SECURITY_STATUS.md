@@ -34,6 +34,10 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
   suites/926 pruebas, también bajo cobertura; frontend con arquitectura,
   code-health, typecheck, lint estricto, build, audit sin vulnerabilidades
   conocidas y 57/57 E2E.
+- CI final backend: Quality Check `47568661102` y Secret Scan `47568661191`,
+  ambos aprobados sobre `874ed60`.
+- CI final backend: Quality Check `47568661102` y Secret Scan `47568661191`,
+  ambos aprobados sobre `874ed60`.
 - Evidencia detallada:
   [auditoría local del 2026-12-05](docs/audits/2026-12-05-local-readiness.md).
 

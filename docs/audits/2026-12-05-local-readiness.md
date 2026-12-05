@@ -36,6 +36,8 @@ de seguridad se mantiene en [`SECURITY_STATUS.md`](../../SECURITY_STATUS.md).
   reinicios pasó de 0 a 1 y el servicio regresó a `ready`;
 - carga local: 1.000 solicitudes, concurrencia 50, cero fallos, 2.597,8
   solicitudes/s, p95 35,8 ms y p99 67,3 ms.
+- GitHub Actions sobre `874ed60`: Backend CI `47568661102` y Backend Secret
+  Scan `47568661191`, ambos aprobados.
 
 Durante la prueba se encontró que los handlers de excepciones del logger podían
 absorber un error fatal anterior al bootstrap y dejar el contenedor vivo pero
