@@ -283,6 +283,17 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Pendiente
 
+### Toolchain de pruebas del backend
+
+- Fecha de verificación: 2026-12-05.
+- `pnpm audit --audit-level=moderate` reporta tres advisories moderados
+  transitivos en `glob`/`minimatch`, heredados exclusivamente por Jest 29.
+- `pnpm audit --prod --audit-level=moderate` no reporta vulnerabilidades
+  conocidas, por lo que no se confirmó exposición del runtime desplegado.
+- Pendiente: migrar Jest y `ts-jest` de forma aislada, repetir las 185 suites y
+  retirar esta entrada solo con audit completo limpio y commit verificable.
+- Evidencia: [auditoría técnica integral del 2026-12-05](docs/audits/2026-12-05-full-stack-audit.md).
+
 ### Despliegue de controles antifraude de cupones
 
 La implementación está commiteada y probada, pero aún falta aplicar la migración
