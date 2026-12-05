@@ -7,7 +7,7 @@ de seguridad se mantiene en [`SECURITY_STATUS.md`](../../SECURITY_STATUS.md).
 
 ## Alcance
 
-- backend `85da5fc`, incluidos los cambios previos `4542689` y `8b455f4`;
+- backend `874ed60`, incluidos `4542689`, `8b455f4` y `85da5fc`;
 - frontend `13cfd43`;
 - contrato OpenAPI, migraciones, PostgreSQL, Redis, Docker, recuperación,
   límites de abuso, dependencias y suites automatizadas;
@@ -21,7 +21,10 @@ de seguridad se mantiene en [`SECURITY_STATUS.md`](../../SECURITY_STATUS.md).
   frente al baseline aprobado;
 - suite: 184 suites y 926 pruebas aprobadas;
 - typecheck y build: aprobados;
-- `pnpm audit --audit-level=high`: sin vulnerabilidades conocidas;
+- `pnpm audit --audit-level=high`: cero hallazgos altos o críticos. Permanecen
+  tres advisories moderados en `glob`/`minimatch` heredados únicamente por Jest
+  29; forzar sus majors modernos globalmente rompe la cobertura. El override
+  compatible se limitó a `test-exclude` y la suite de cobertura quedó verde;
 - PostgreSQL desde cero: 166 migraciones aplicadas y cero pendientes;
 - backup/restore: 80 tablas públicas y 166 migraciones en origen y restaurado;
 - Redis distribuido: contador compartido entre dos instancias, secuencia

@@ -27,12 +27,13 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
   son evidencia funcional local, no una capacidad garantizada de producción.
 - Se retiró la ruta administrativa bancaria duplicada y el contrato OpenAPI
   quedó en 513 operaciones sin nuevas discrepancias ni cambios incompatibles.
-- Referencias backend: `4542689`, `8b455f4` y `85da5fc`. Referencia frontend:
-  `13cfd43`.
+- Referencias backend: `4542689`, `8b455f4`, `85da5fc` y `874ed60`.
+  Referencia frontend: `13cfd43`.
 - Validación final: backend con release check, arquitectura, code-health,
-  guard SQL, OpenAPI/SDK, build, audit sin vulnerabilidades conocidas y 184
-  suites/926 pruebas; frontend con arquitectura, code-health, typecheck, lint
-  estricto, build, audit sin vulnerabilidades conocidas y 57/57 E2E.
+  guard SQL, OpenAPI/SDK, build, audit sin hallazgos altos o críticos y 184
+  suites/926 pruebas, también bajo cobertura; frontend con arquitectura,
+  code-health, typecheck, lint estricto, build, audit sin vulnerabilidades
+  conocidas y 57/57 E2E.
 - Evidencia detallada:
   [auditoría local del 2026-12-05](docs/audits/2026-12-05-local-readiness.md).
 
