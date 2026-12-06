@@ -67,6 +67,21 @@ estricto, arquitectura, salud de código y build.
 FSA-004 sigue pendiente por la cobertura global aún baja y por el smoke real
 front-back que requiere infraestructura activa.
 
+En la reverificación final del 2026-12-06 quedaron cerrados FSA-006, FSA-007,
+FSA-009 y FSA-010. Los guards monotónicos de tamaño aprobaron en ambos
+repositorios y las cinco pruebas específicas del backend confirmaron que toda
+reducción obliga a ajustar el baseline y que una excepción que vuelve a cumplir
+el límite debe retirarse. El workflow frontend ejecuta `release:check` —que
+incluye `check:code-health`—, `check:architecture` y `lint:strict`.
+
+El build de producción y `check:bundle` aprobaron con 139 chunks y 3.295,6 KiB
+de JavaScript frente a un presupuesto de 3.840 KiB (85,8% de consumo, contra
+90,8% en la fotografía original). La versión efectiva de Jest es `30.5.2` y
+tanto `pnpm audit --audit-level moderate` como
+`pnpm audit --prod --audit-level moderate` finalizaron sin vulnerabilidades
+conocidas. FSA-005 permanece como deuda de descomposición gradual: se cerró el
+defecto del guard, no todas las excepciones de tamaño existentes.
+
 ## Alcance y reproducibilidad
 
 Repositorios y referencias observadas:
