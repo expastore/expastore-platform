@@ -51,18 +51,19 @@ La verificación se ejecutó con Node `24.22.3` y comprendió `pnpm test`
 debajo sin alterar como evidencia del estado observado el 2026-12-05.
 
 Los hallazgos de cobertura FSA-003 y FSA-004 también avanzaron el 2026-12-06,
-sin considerarse cerrados todavía. Backend `67416a1` agregó 32 casos sobre la
-validación de promociones y elevó la medición global a 35,64% statements,
-23,12% branches, 28,64% functions y 36,11% lines; los mínimos CI quedaron en
-35,5%, 23%, 28,5% y 36%, respectivamente. La suite aprobó 188 archivos y 973
-pruebas con Node `24.22.3`.
+sin considerarse cerrados todavía. Backend `67416a1` y `7c2d45e` agregaron 41
+casos sobre validación de promociones y datos de facturación del checkout. La
+medición global subió a 35,68% statements, 23,22% branches, 28,66% functions y
+36,15% lines; los mínimos CI quedaron en 35,6%, 23,1%, 28,6% y 36,1%,
+respectivamente. La suite aprobó 188 archivos y 982 pruebas con Node `24.22.3`.
 
-Frontend `818424f` incorporó 27 pruebas de reglas de producto, reportes,
-catálogo, perfil y hero. El perfil crítico pasó de 10 a 14 archivos y conserva
-96,88% statements, 91,94% branches, 100% functions y 97,36% lines. La medición
-global completa subió a 2,54% statements, 2,82% branches, 1,79% functions y
-2,52% lines; sus mínimos CI se elevaron a 2,4%, 2,7%, 1,7% y 2,4%. Aprobaron
-109 pruebas, typecheck, lint estricto, arquitectura, salud de código y build.
+Frontend `818424f` y `3f25778` incorporaron 43 pruebas de reglas de producto,
+reportes, catálogo, perfil, hero y clientes HTTP de órdenes y cupones. El perfil
+crítico pasó de 10 a 16 archivos y conserva 97,55% statements, 90,84% branches,
+100% functions y 97,95% lines. La medición global completa subió a 3,04%
+statements, 3,10% branches, 2,23% functions y 3,02% lines; sus mínimos CI se
+elevaron a 2,9%, 3%, 2,1% y 2,9%. Aprobaron 125 pruebas, typecheck, lint
+estricto, arquitectura, salud de código y build.
 FSA-004 sigue pendiente por la cobertura global aún baja y por el smoke real
 front-back que requiere infraestructura activa.
 
