@@ -222,8 +222,10 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 24. Bloqueos actuales
 
-- Vercel mantiene en producción el frontend `0ead058`. El preview de
-  `b56be5b` fue bloqueado por permisos del autor del commit;
+- Vercel mantiene en producción el frontend `0ead058`. El preview
+  automático de `b56be5b` fue bloqueado por permisos del autor. El despliegue
+  manual del mismo commit está activo y conectado a Railway staging.
+  [Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)
 - el backend de producción devolvió `404` del fallback de Railway el
   2026-12-06. Staging ya opera con `f60ebf1` y cuenta con evidencia de
   respaldo, restauración y migraciones. Siguen pendientes las pruebas

@@ -335,3 +335,9 @@ restauró un respaldo lógico en una instancia aislada y se desplegó
 pendientes la purga, las alertas y un smoke autenticado de catálogo, carrito,
 checkout, pagos, pedidos y administración con datos de prueba.
 [Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
+
+El preview protegido de `b56be5b` se conectó a Railway staging mediante
+un alias dedicado, un origen exacto en CORS y CSRF y un widget Turnstile
+independiente de producción. Se comprobó el inicio de sesión administrativo
+con PIN y el acceso al catálogo y al método ficticio de pago.
+[Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)

@@ -1,0 +1,55 @@
+# Preview de Vercel para Railway staging
+
+Fecha: 2026-12-06. Esta revisión es una fotografía del preview de
+ExpaStore. El seguimiento vigente está en el
+[control del sprint](../plans/FINAL_PRODUCTION_VALIDATION.md).
+
+## Despliegues y alcance
+
+- Frontend `b56be5b` en un preview protegido de Vercel con el alias
+  `expastore-qa-staging-20261206.vercel.app`. El paquete se compiló
+  desde una copia limpia del commit y se publicó con la sesión
+  autorizada del propietario de Vercel. La integración automática de GitHub
+  sigue sujeta al permiso del autor en el proyecto Hobby.
+  [Despliegue de Vercel](https://vercel.com/expastores-projects/expastore-frontend/956fKPrcQvo2GQMhZ4UzbH4b4AZS)
+- Los rewrites de API, Socket.IO y producto compartido apuntan al backend
+  Railway staging `f60ebf1`. El navegador usa la API del mismo origen del
+  preview. En Railway se agregó el alias exacto a CORS y CSRF y se instaló
+  un widget Turnstile dedicado a ese hostname. Se revocaron las credenciales
+  temporales de Railway.
+  [Despliegue de Railway](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=8e4248a6-4066-4731-a77b-d15c58bbb1b9)
+- En staging se insertaron un producto con stock, una categoría, un
+  método de transferencia, una cuenta bancaria ficticia y una tarifa
+  de envío para Pichincha. Son registros de QA marcados como ficticios.
+  No se activó PayPal.
+
+## Pruebas
+
+- Arquitectura, salud del código, tipado y lint estricto del frontend
+  aprobados. Playwright local aprobó 71 de 71 escenarios con API simulada.
+- La suite pública original aprobó 6 de 9 escenarios tras introducir
+  los datos QA. En cada perfil aprobó la carga de inicio y login y el
+  renderizado del producto real. El tercer escenario de cada perfil
+  exige PayPal activo, que quedó fuera del alcance de la prueba sin cobros.
+- El smoke específico de staging aprobó 6 de 6 escenarios contra el alias
+  definitivo en Chromium de escritorio, Chromium móvil y Firefox. Comprobó
+  que el navegador renderiza el producto recibido de Railway y que el API
+  devuelve la transferencia ficticia y una cotización de envío. También
+  verificó que el catálogo no llamó a los dominios de API de producción.
+- Tres pruebas adicionales, una por perfil de navegador, comprobaron que
+  un visitante sin sesión de ExpaStore recibe una denegación en la API
+  administrativa y que el panel web lo dirige al login.
+- La sesión administrativa se verificó con Turnstile y PIN en Brave.
+  El panel permitió consultar el producto QA y confirmó la transferencia
+  ficticia activa. Las ventanas automatizadas fueron rechazadas por
+  Turnstile. El entorno tenía solo la cuenta administrativa al iniciar
+  esta comprobación.
+- El comprador de QA activó su cuenta en una ventana privada. El intento
+  de acceder a `/admin` lo redirigió a la tienda. Desde la ficha del
+  producto QA agregó una unidad al carrito y el checkout recuperó esa
+  unidad y los campos de perfil.
+- La compra de prueba en Brave completó facturación sintética, guardó una
+  dirección ficticia y creó una orden por transferencia ficticia. El flujo
+  mostró la cuenta de QA y el estado pendiente de pago. Tras recargar, la
+  orden seguía en el historial comprador y también figuraba en el panel
+  administrativo. No se transfirió dinero ni se cargó un comprobante.
