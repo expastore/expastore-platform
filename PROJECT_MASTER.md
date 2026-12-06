@@ -1,6 +1,6 @@
 # PROJECT MASTER — ExpaStore
 
-Fecha de última actualización: 2026-12-02.
+Fecha de última actualización: 2026-12-06.
 
 ## 1. Resumen ejecutivo
 
@@ -12,6 +12,10 @@ no permite afirmar un porcentaje global de avance ni autorizar producción:
 faltan staging, restore, varios proveedores externos y aprobación funcional.
 
 Dictamen actual: **NO-GO**.
+
+El [control del sprint final](docs/plans/FINAL_PRODUCTION_VALIDATION.md)
+registra la revalidación local y los bloqueos en el despliegue. La limpieza
+de base de datos queda pendiente de aprobar las pruebas y comprobar el respaldo.
 
 ## 2. Objetivos del proyecto
 
@@ -218,10 +222,11 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 ## 24. Bloqueos actuales
 
-- preview Vercel frontend bloqueado porque `John-Helton` no tiene acceso al
-  proyecto de Vercel;
-- dependencias de infraestructura externa y staging no disponibles en esta
-  revisión.
+- Vercel mantiene en producción el frontend `0ead058`. El preview de
+  `b56be5b` fue bloqueado por permisos del autor del commit;
+- el backend público devolvió `404` del fallback de Railway el 2026-12-06;
+  sigue pendiente certificar staging, migraciones, restore y proveedores
+  externos. [Evidencia del sprint final](docs/audits/2026-12-06-final-production-validation.md)
 
 ## 25. Próxima acción autorizada
 

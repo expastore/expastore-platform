@@ -1,6 +1,6 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-12-05
+Fecha de actualización: 2026-12-06
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
@@ -315,6 +315,12 @@ separados `production` y `staging`, pero no permite iniciar PostgreSQL, Redis ni
 backend porque el trial del workspace expiró y exige seleccionar un plan. Los
 dominios backend responden actualmente con `404` del fallback de Railway; no se
 aplicaron migraciones ni se modificaron volúmenes.
+
+El 2026-12-06 el panel de Railway mostró backend, PostgreSQL y Redis fuera de
+servicio en producción. El dominio público de la API devolvió `404` de fallback.
+En staging, el intento con `22a5be4` quedó en `Crashed`. PostgreSQL y Redis
+figuraban offline y sus nombres privados no resolvían durante el arranque.
+[Evidencia del sprint final](docs/audits/2026-12-06-final-production-validation.md)
 
 Vercel sí aprobó un preview aislado del frontend `d59131c` con Node.js 24.x,
 pnpm `11.4.0` y URLs explícitas hacia el backend de staging: deployment
