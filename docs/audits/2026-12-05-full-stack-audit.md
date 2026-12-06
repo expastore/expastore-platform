@@ -67,6 +67,37 @@ estricto, arquitectura, salud de código y build.
 FSA-004 sigue pendiente por la cobertura global aún baja y por el smoke real
 front-back que requiere infraestructura activa.
 
+## Cierre de FSA-003 y FSA-004 — 2026-12-06
+
+La nota anterior conserva el estado intermedio observado durante la remediación.
+Posteriormente, ambos hallazgos alcanzaron sus criterios de aceptación iniciales:
+
+- **FSA-003 — Resuelto.** Backend `594e001` añadió cobertura de controladores,
+  servicios, normalización de contenido, readiness, inventario OpenAPI, filtros y
+  promociones. `pnpm run test:coverage:ci` aprobó 200 suites y 1.064 pruebas con
+  41,26% statements, 30,00% branches, 35,99% functions y 41,40% lines. Los
+  umbrales globales de Jest quedaron fijados en 40%, 30%, 35% y 40%,
+  respectivamente. También aprobaron typecheck, arquitectura y code-health.
+- **FSA-004 — Resuelto en alcance técnico.** Frontend `de966fa` amplió el perfil
+  crítico de 16 a 22 archivos con auth, direcciones, carrito, pagos y atributos.
+  Las 140 pruebas obtuvieron 97,45% statements, 90,30% branches, 99,42%
+  functions y 97,65% lines en ese perfil. El ratchet sobre todo `src` quedó en
+  3,7% statements, 3,3% branches, 3% functions y 3,7% lines; la medición fue
+  3,75%, 3,37%, 3,09% y 3,73%.
+- Frontend `5c3b58f` incorporó la matriz Desktop Chromium, Chromium móvil y
+  Firefox. La suite con backend simulado aprobó 71/71 escenarios. El smoke sin
+  interceptar `/api/v1` aprobó 9/9 contra frontend local, backend Express real y
+  PostgreSQL: además de carga frontend, CSRF, productos y métodos de pago,
+  verificó que un producto obtenido del API se renderizara en el catálogo en los
+  tres perfiles. El mismo cambio corrigió mediante detección de capacidades una
+  advertencia real de `PerformanceObserver` encontrada en Firefox.
+
+La ejecución adicional contra `https://www.expastore.com` confirmó que el
+frontend público carga, pero los dominios conocidos de API responden `404
+Application not found`. Esta indisponibilidad no invalida el cierre técnico de
+FSA-004: permanece como evidencia operativa pendiente dentro de FSA-001 y debe
+revalidarse en staging/producción cuando se reactive o reasigne el servicio.
+
 En la reverificación final del 2026-12-06 quedaron cerrados FSA-006, FSA-007,
 FSA-009 y FSA-010. Los guards monotónicos de tamaño aprobaron en ambos
 repositorios y las cinco pruebas específicas del backend confirmaron que toda
