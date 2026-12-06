@@ -50,6 +50,22 @@ La verificación se ejecutó con Node `24.22.3` y comprendió `pnpm test`
 `git diff --check`. La fila FSA-008 de la fotografía original se conserva
 debajo sin alterar como evidencia del estado observado el 2026-12-05.
 
+Los hallazgos de cobertura FSA-003 y FSA-004 también avanzaron el 2026-12-06,
+sin considerarse cerrados todavía. Backend `67416a1` agregó 32 casos sobre la
+validación de promociones y elevó la medición global a 35,64% statements,
+23,12% branches, 28,64% functions y 36,11% lines; los mínimos CI quedaron en
+35,5%, 23%, 28,5% y 36%, respectivamente. La suite aprobó 188 archivos y 973
+pruebas con Node `24.22.3`.
+
+Frontend `818424f` incorporó 27 pruebas de reglas de producto, reportes,
+catálogo, perfil y hero. El perfil crítico pasó de 10 a 14 archivos y conserva
+96,88% statements, 91,94% branches, 100% functions y 97,36% lines. La medición
+global completa subió a 2,54% statements, 2,82% branches, 1,79% functions y
+2,52% lines; sus mínimos CI se elevaron a 2,4%, 2,7%, 1,7% y 2,4%. Aprobaron
+109 pruebas, typecheck, lint estricto, arquitectura, salud de código y build.
+FSA-004 sigue pendiente por la cobertura global aún baja y por el smoke real
+front-back que requiere infraestructura activa.
+
 ## Alcance y reproducibilidad
 
 Repositorios y referencias observadas:
