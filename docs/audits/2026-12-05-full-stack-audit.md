@@ -14,6 +14,27 @@ dependencias, build, CI, seguridad, rendimiento y preparación operativa. No se
 hicieron despliegues, migraciones, escrituras en bases de datos ni llamadas a
 proveedores reales.
 
+## Nota de seguimiento del 2026-12-05
+
+Después de cerrar la fotografía inicial se aplicaron y comprobaron las
+siguientes correcciones. Los datos originales se conservan debajo como
+evidencia histórica:
+
+| Hallazgo | Resultado posterior |
+| --- | --- |
+| FSA-002 | Backend `86d6baa` y frontend `7dfea0e` fijaron Node `24.22.3` y pnpm `11.4.0` también para Corepack/devEngines; la instalación congelada se repitió con esas versiones. |
+| FSA-003 | `042e4b0` elevó el mínimo backend a 35% lines/statements, 21% branches y 28% functions. La deuda no desapareció, pero CI ya no puede volver a los mínimos anteriores. |
+| FSA-004 | `5227105` añadió cobertura global real del frontend, separada de la cobertura crítica: 1,38% statements, 1,31% branches, 1,07% functions y 1,36% lines. `de0c26b` añadió un smoke real de solo lectura y workflow manual con URLs explícitas. La ejecución contra los dominios conocidos falló: `/login` no presentó el formulario y la API respondió `404 Application not found`; la integración externa permanece pendiente hasta reactivar/configurar el backend. |
+| FSA-005/FSA-006 | Backend `2c604f2` y frontend `32d6657` hicieron monotónicos los baselines: toda reducción exige bajar el máximo y toda excepción que ya cumpla el límite debe retirarse. Se eliminaron tres excepciones frontend obsoletas; la descomposición del resto continúa como deuda gradual. |
+| FSA-007 | `9cca5c9` incorporó arquitectura y `lint:strict` como pasos explícitos de CI frontend. |
+| FSA-008 | `fad7c63` convirtió los 776 usos observados en un ratchet obligatorio: el gate falla tanto ante crecimiento como ante una reducción no consolidada. La deuda existente no se presenta como eliminada. |
+| FSA-009 | `fe9b682` migró a Jest `30.5.2`; audit completo limpio, typecheck y 185 suites/931 pruebas aprobadas. |
+| FSA-010 | `769c919` sustituyó el único uso de Recharts por gráficos nativos accesibles y retiró la dependencia. El total bajó de 3.718,2 a 3.295,6 KiB (−422,6 KiB) y el límite se estrechó de 4.096 a 3.840 KiB. |
+
+El dictamen de producción continúa en **NO-GO** por FSA-001: estos cambios
+mejoran el candidato y sus guardrails, pero no sustituyen staging, restore,
+proveedores ni un smoke autenticado con infraestructura activa.
+
 ## Alcance y reproducibilidad
 
 Repositorios y referencias observadas:

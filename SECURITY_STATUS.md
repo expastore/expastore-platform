@@ -6,6 +6,16 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Toolchain de pruebas del backend sin advisories conocidos
+
+- Fecha: 2026-12-05.
+- Jest se actualizó de la línea 29 a `30.5.2`, junto con sus tipos, y las
+  dependencias transitivas `glob`/`minimatch` quedaron fijadas en versiones
+  corregidas compatibles con la instrumentación de cobertura.
+- `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
+  found`; el typecheck y las 185 suites con 931 pruebas también aprobaron.
+- Referencia backend: `fe9b682`.
+
 ### Pirámide de pruebas y cobertura del frontend
 
 - Fecha: 2026-12-05.
@@ -282,17 +292,6 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
-
-### Toolchain de pruebas del backend
-
-- Fecha de verificación: 2026-12-05.
-- `pnpm audit --audit-level=moderate` reporta tres advisories moderados
-  transitivos en `glob`/`minimatch`, heredados exclusivamente por Jest 29.
-- `pnpm audit --prod --audit-level=moderate` no reporta vulnerabilidades
-  conocidas, por lo que no se confirmó exposición del runtime desplegado.
-- Pendiente: migrar Jest y `ts-jest` de forma aislada, repetir las 185 suites y
-  retirar esta entrada solo con audit completo limpio y commit verificable.
-- Evidencia: [auditoría técnica integral del 2026-12-05](docs/audits/2026-12-05-full-stack-audit.md).
 
 ### Despliegue de controles antifraude de cupones
 
