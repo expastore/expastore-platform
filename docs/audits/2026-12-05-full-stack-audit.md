@@ -35,6 +35,21 @@ El dictamen de producción continúa en **NO-GO** por FSA-001: estos cambios
 mejoran el candidato y sus guardrails, pero no sustituyen staging, restore,
 proveedores ni un smoke autenticado con infraestructura activa.
 
+## Nota de seguimiento del 2026-12-06
+
+El hallazgo FSA-008 quedó resuelto en el backend en `dbadc81` (incluye la
+implementación culminada en `d0a5aec`): el conteo de tokens explícitos
+`any` dentro de `src/**/*.ts` bajó de 776 a 0 y
+`code-health-baseline.json` fija `explicitAnyMaximum` en 0. El guard se
+endureció para detectar también formas que el patrón anterior omitía, como
+`Record<string, any>`.
+
+La verificación se ejecutó con Node `24.22.3` y comprendió `pnpm test`
+(187 suites y 941 pruebas aprobadas), `pnpm run typecheck`,
+`pnpm run check:architecture`, `pnpm run check:code-health` y
+`git diff --check`. La fila FSA-008 de la fotografía original se conserva
+debajo sin alterar como evidencia del estado observado el 2026-12-05.
+
 ## Alcance y reproducibilidad
 
 Repositorios y referencias observadas:
