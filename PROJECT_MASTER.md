@@ -224,9 +224,11 @@ se reinterpretan retroactivamente como sprints de esta gobernanza.
 
 - Vercel mantiene en producción el frontend `0ead058`. El preview de
   `b56be5b` fue bloqueado por permisos del autor del commit;
-- el backend público devolvió `404` del fallback de Railway el 2026-12-06;
-  sigue pendiente certificar staging, migraciones, restore y proveedores
-  externos. [Evidencia del sprint final](docs/audits/2026-12-06-final-production-validation.md)
+- el backend de producción devolvió `404` del fallback de Railway el
+  2026-12-06. Staging ya opera con `f60ebf1` y cuenta con evidencia de
+  respaldo, restauración y migraciones. Siguen pendientes las pruebas
+  autenticadas y los proveedores externos.
+  [Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
 
 ## 25. Próxima acción autorizada
 

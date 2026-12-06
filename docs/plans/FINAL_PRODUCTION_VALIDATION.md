@@ -5,6 +5,8 @@ Fecha de actualización: 2026-12-06. Dictamen **NO-GO**.
 **4 de 31 controles aprobados.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra pública. El detalle de comandos,
 versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-production-validation.md).
+La [recuperación de Railway](../audits/2026-12-06-railway-staging-recovery.md)
+dejó `f60ebf1` activo en staging con respaldo restaurado y verificado.
 
 | # | Control | Estado | Evidencia o condición de aprobación |
 | --- | --- | --- | --- |
@@ -15,11 +17,11 @@ versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-p
 | 5 | Frontend · consola del navegador | Falló | Las rutas públicas registran errores de requests. |
 | 6 | Frontend · variables de entorno | Pendiente | Revisar configuración de cada entorno en Vercel. |
 | 7 | Frontend · compilación de producción | Aprobado | `build:check` aprobó tipado, compilación y presupuesto local. |
-| 8 | Backend · disponibilidad en Railway | Falló | Producción offline, staging en `Crashed`. |
-| 9 | Backend · endpoints de API | Falló | Readiness de producción devolvió `404` y staging devolvió `502`. |
+| 8 | Backend · disponibilidad en Railway | Parcial | Candidato activo en staging. Producción sigue pendiente. |
+| 9 | Backend · endpoints de API | Parcial | Readiness y dos endpoints públicos devuelven `200` en staging. Pendiente la validación autenticada. |
 | 10 | Backend · autenticación y autorización | Bloqueado | Revalidar con usuarios de prueba en staging. |
 | 11 | Backend · roles y permisos | Bloqueado | Comprobar permisos y alcance con las cuentas de prueba. |
-| 12 | Backend · conexión con PostgreSQL | Falló | PostgreSQL offline y error DNS privado al iniciar staging. |
+| 12 | Backend · conexión con PostgreSQL | Parcial | Conexión y 32 migraciones verificadas en staging. Producción sigue pendiente. |
 | 13 | Backend · logs y manejo de errores | Parcial | Logs de arranque disponibles. Verificar errores de aplicación y alertas con el servicio activo. |
 | 14 | Backend · seguridad y CORS | Parcial | Guardrails locales aprobados. Validar orígenes y controles del despliegue. |
 | 15 | Integración · comunicación frontend-backend | Falló | Las solicitudes web no recibieron una respuesta funcional de la API. |
@@ -36,12 +38,11 @@ versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-p
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Recuperar Railway y desbloquear la integración Git de Vercel. |
+| 29 | Cierre · errores pendientes | Bloqueado | Desbloquear la integración Git de Vercel y validar el preview contra staging. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 
-Primero se verifica que el servicio backend objetivo esté sano en staging,
-con PostgreSQL y Redis disponibles. El preview de Vercel debe apuntar a ese
-entorno durante las pruebas funcionales. Para migraciones, restauración y
-rollback, seguir el [runbook de despliegue](../operations/DEPLOY_RUNBOOK.md) y
-la [guía de verificaciones externas](../operations/external-integration-verification.md).
+El próximo paso es verificar un preview de Vercel conectado a staging para
+las pruebas funcionales. Para migraciones, restauración y rollback, seguir
+el [runbook de despliegue](../operations/DEPLOY_RUNBOOK.md) y la
+[guía de verificaciones externas](../operations/external-integration-verification.md).

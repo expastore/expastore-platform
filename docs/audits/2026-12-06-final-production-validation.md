@@ -3,6 +3,10 @@
 Fecha: 2026-12-06. Esta revisión es una fotografía histórica. El seguimiento
 sigue en el [control del sprint](../plans/FINAL_PRODUCTION_VALIDATION.md).
 
+**Actualización posterior.** Ese mismo día se recuperó Railway staging y se
+desplegó el candidato backend. El estado de staging descrito aquí corresponde
+al momento previo a la [recuperación](2026-12-06-railway-staging-recovery.md).
+
 ## Alcance
 
 Plataforma `00c8298`, backend `594e001` y frontend `b56be5b`. Se revisaron

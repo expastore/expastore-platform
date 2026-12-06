@@ -295,10 +295,11 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ### Despliegue de controles antifraude de cupones
 
-La implementación está commiteada y probada, pero aún falta aplicar la migración
-en staging, verificar que los eventos nuevos solo llenen columnas HMAC, observar
-una purga real y probar la entrega de alertas. CPN-09 y CPN-10 no se consideran
-cerrados en el entorno hasta obtener esa evidencia.
+La migración quedó aplicada en Railway staging con el backend `f60ebf1`
+el 2026-12-06. Se verificaron las tres columnas HMAC y las tres restricciones
+de texto. CPN-09 y CPN-10 siguen pendientes de verificar escrituras nuevas,
+observar una purga real y probar la entrega de alertas.
+[Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
 
 ### Release readiness contra producción real
 
@@ -324,11 +325,13 @@ figuraban offline y sus nombres privados no resolvían durante el arranque.
 
 Vercel sí aprobó un preview aislado del frontend `d59131c` con Node.js 24.x,
 pnpm `11.4.0` y URLs explícitas hacia el backend de staging: deployment
-`dpl_HaMPcpRrA5iCVsMhkHev8UeRzZLi`. El preview responde `200` con las cabeceras
-de seguridad esperadas, pero no permite un smoke funcional mientras el backend
-permanezca inactivo.
+`dpl_HaMPcpRrA5iCVsMhkHev8UeRzZLi`. En aquella revisión el preview respondió
+`200` con las cabeceras esperadas. La indisponibilidad del backend impidió
+completar el smoke funcional.
 
-Después de reactivar Railway se deben respaldar los datos de staging antes de
-migrar y ejecutar backup/restore, purga, alertas y un smoke autenticado de
-catálogo, carrito, checkout, pagos, pedidos y administración, sin reutilizar
-datos productivos.
+Más tarde el 2026-12-06 se recuperaron PostgreSQL y Redis de staging, se
+restauró un respaldo lógico en una instancia aislada y se desplegó
+`f60ebf1`. Readiness y las comprobaciones públicas aprobaron. Siguen
+pendientes la purga, las alertas y un smoke autenticado de catálogo, carrito,
+checkout, pagos, pedidos y administración con datos de prueba.
+[Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
