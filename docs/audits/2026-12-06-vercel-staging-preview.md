@@ -114,3 +114,28 @@ ExpaStore. El seguimiento vigente está en el
   lo formatea en la zona horaria local. La discrepancia quedó pendiente de
   corrección.
   [Código del detalle de transferencia](https://github.com/expastore/expastore-frontend/blob/b56be5b/src/features/admin-payments/ui/transfers/TransferValidationDialog.tsx#L169)
+
+## Correcciones verificadas en el preview actualizado
+
+- El frontend `6d1864e` conserva los datos de una identificación nueva
+  durante el checkout. Cambiar desde una identificación guardada abre un
+  campo vacío. La sincronización de documentos guardados respeta los datos
+  que el comprador ya empezó a escribir. El detalle de la transferencia
+  muestra el día calendario de la fecha almacenada, con formato `es-EC`.
+- Pasaron arquitectura, salud de código, tipado, lint estricto, el presupuesto
+  del bundle, 140 pruebas unitarias con cobertura y 73 de Playwright. La
+  prueba de checkout escribe la identificación y vuelve desde entrega. La
+  prueba de pagos verifica una fecha a medianoche UTC en `America/Guayaquil`.
+- El primer preview quedó sin el alias de QA tras devolver `403` en el
+  catálogo. Durante esa compilación, el generador de sitemap usó su URL
+  pública por defecto y recibió `404`. Para el preview válido, el paquete se
+  compiló con el catálogo de Railway staging y rutas explícitas al backend
+  `03a832a`. Se verificó que devolvía el producto QA antes de asociar el alias.
+  [Preview validado en Vercel](https://vercel.com/expastores-projects/expastore-frontend/DCYnGxTNVfZhkmxcvmQanm5zGtwn)
+- En la sesión compradora de staging se seleccionó una identificación nueva,
+  se escribió un número sintético y se avanzó a Entrega. Al regresar a
+  Facturación, el valor seguía presente. Se usó el mismo comprobante
+  `QA-PIN-E1A327` de la prueba anterior para verificar que el panel muestra
+  `6/12/2026`, la fecha que se ingresó. La comprobación no creó un pedido ni
+  cambió el estado de la transferencia.
+  [Alias de QA](https://expastore-qa-staging-20261206.vercel.app)
