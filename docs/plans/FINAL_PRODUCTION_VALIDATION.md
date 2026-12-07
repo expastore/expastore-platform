@@ -3,7 +3,7 @@
 Fecha de actualización: 2026-12-06. Dictamen **NO-GO**.
 
 **5 de 31 controles aprobados.** Los resultados parciales indican evidencia
-limitada a pruebas locales o a una muestra pública. El detalle de comandos,
+limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
 versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-production-validation.md).
 La [recuperación de Railway](../audits/2026-12-06-railway-staging-recovery.md)
 dejó `f60ebf1` activo en staging con respaldo restaurado y verificado.
@@ -21,16 +21,16 @@ desde el frontend `b56be5b`.
 | 6 | Frontend · variables de entorno | Parcial | API, Socket.IO y Turnstile configurados para el preview. Producción sigue pendiente. |
 | 7 | Frontend · compilación de producción | Aprobado | `build:check` aprobó tipado, compilación y presupuesto local. |
 | 8 | Backend · disponibilidad en Railway | Parcial | Candidato activo en staging. Producción sigue pendiente. |
-| 9 | Backend · endpoints de API | Parcial | Readiness y dos endpoints públicos devuelven `200` en staging. Pendiente la validación autenticada. |
+| 9 | Backend · endpoints de API | Parcial | Readiness y endpoints públicos responden en staging. La muestra autenticada incluye pedidos, pagos y PIN de entrega. |
 | 10 | Backend · autenticación y autorización | Parcial | PIN administrativo y activación de comprador comprobados en staging. |
 | 11 | Backend · roles y permisos | Parcial | Administrador accede al panel. El comprador y el visitante quedan fuera. Falta el rol administrativo limitado. |
-| 12 | Backend · conexión con PostgreSQL | Parcial | Conexión y 32 migraciones verificadas en staging. Producción sigue pendiente. |
+| 12 | Backend · conexión con PostgreSQL | Parcial | Conexión y 32 migraciones verificadas en staging. Se corrigieron diferencias de esquema en `shipments` y `delivery_pins`. Producción sigue pendiente. |
 | 13 | Backend · logs y manejo de errores | Parcial | Logs de arranque disponibles. Verificar errores de aplicación y alertas con el servicio activo. |
 | 14 | Backend · seguridad y CORS | Parcial | Guardrails locales aprobados. Validar orígenes y controles del despliegue. |
 | 15 | Integración · comunicación frontend-backend | Aprobado | El preview sirve datos reales de staging en los tres perfiles de navegador. |
-| 16 | Integración · flujos del negocio | Parcial | Catálogo, carrito, checkout y pedido pendiente por transferencia ficticia comprobados. Faltan confirmación de pago y entrega. |
-| 17 | Integración · CRUD | Parcial | Creación y lectura de dirección y pedido verificadas en staging. |
-| 18 | Integración · persistencia de datos | Parcial | El pedido persistió tras recargar y apareció en ambas vistas de staging. |
+| 16 | Integración · flujos del negocio | Parcial | Un pedido de staging completó catálogo, carrito, checkout, pago ficticio y entrega propia con PIN. Quedan los demás flujos del sprint. |
+| 17 | Integración · CRUD | Parcial | Creación y lectura de dirección y pedido, y actualización de pago y entrega, verificadas en staging. |
+| 18 | Integración · persistencia de datos | Parcial | Tras recargar, comprador y administrador vieron el mismo pedido Entregado con el pago confirmado. |
 | 19 | Integración · regresión automatizada | Aprobado | 1.064 pruebas backend, 140 de Vitest y 71 de Playwright con API simulada. |
 | 20 | Integración · usuarios y permisos distintos | Parcial | Comprador y administrador verificados con sesiones separadas. Falta el rol administrativo limitado. |
 | 21 | Limpieza · respaldo previo | Pendiente | Crear respaldo de la base objetivo y comprobar restore aislado. |
@@ -41,12 +41,12 @@ desde el frontend `b56be5b`.
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Completar validación de pagos y entrega, y regularizar el permiso del autor para previews automáticos. |
+| 29 | Cierre · errores pendientes | Bloqueado | Regularizar previews automáticos, rotar la credencial de PostgreSQL staging y comprobar que las diferencias de esquema se cubran en las migraciones antes del lanzamiento. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 
-El próximo paso es verificar confirmación de pago y entrega con recursos de
-prueba, y el alcance de un rol administrativo limitado. Para migraciones,
+Queda pendiente verificar el alcance de un rol administrativo limitado y
+los demás flujos del sprint. Para migraciones,
 restauración y rollback, seguir
 el [runbook de despliegue](../operations/DEPLOY_RUNBOOK.md) y la
 [guía de verificaciones externas](../operations/external-integration-verification.md).

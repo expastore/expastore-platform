@@ -332,12 +332,18 @@ completar el smoke funcional.
 Más tarde el 2026-12-06 se recuperaron PostgreSQL y Redis de staging, se
 restauró un respaldo lógico en una instancia aislada y se desplegó
 `f60ebf1`. Readiness y las comprobaciones públicas aprobaron. Siguen
-pendientes la purga, las alertas y un smoke autenticado de catálogo, carrito,
-checkout, pagos, pedidos y administración con datos de prueba.
+pendientes la purga y las alertas.
 [Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
 
 El preview protegido de `b56be5b` se conectó a Railway staging mediante
 un alias dedicado, un origen exacto en CORS y CSRF y un widget Turnstile
 independiente de producción. Se comprobó el inicio de sesión administrativo
-con PIN y el acceso al catálogo y al método ficticio de pago.
+con PIN. La prueba autenticada cubrió catálogo, carrito, checkout, pago
+ficticio y entrega propia con PIN en un pedido de QA. Se corrigió el esquema
+de `shipments` y `delivery_pins` en staging. Queda pendiente comprobar que
+la ruta de migración cubra las diferencias antes del lanzamiento.
 [Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)
+
+El 2026-12-06 una credencial de PostgreSQL de staging apareció en la salida
+de una comprobación de consola. Queda pendiente rotarla y verificar la
+reconexión del backend de staging.

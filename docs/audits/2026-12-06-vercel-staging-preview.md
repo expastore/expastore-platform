@@ -52,4 +52,22 @@ ExpaStore. El seguimiento vigente está en el
   dirección ficticia y creó una orden por transferencia ficticia. El flujo
   mostró la cuenta de QA y el estado pendiente de pago. Tras recargar, la
   orden seguía en el historial comprador y también figuraba en el panel
-  administrativo. No se transfirió dinero ni se cargó un comprobante.
+  administrativo.
+- El comprador adjuntó un comprobante sintético a `ORD-MXCHWUAL-CBB827`
+  por USD 22,89. El administrador aprobó la transferencia ficticia y el
+  comprador vio el pago confirmado. La orden pasó de Pagado a Procesando.
+  No hubo movimiento de dinero ni despacho físico.
+- El despacho propio falló porque `shipments.carrier_id` exigía un
+  transportista. En PostgreSQL de staging se aplicó la nulabilidad prevista
+  por `20260311000001-make-shipment-carrier-id-nullable.js` y se comprobó
+  que la clave foránea seguía presente. El reintento dejó la orden Enviada.
+- La consulta del PIN devolvió `500`. La tabla `delivery_pins` de staging
+  carecía de `user_id` y solo admitía seis caracteres en `pin`. Se comprobó
+  que estaba vacía y se agregó `user_id` con tipo UUID, `NOT NULL` y clave
+  foránea a `users`. Se amplió `pin` a `varchar(255)` para el valor cifrado.
+  Los cambios se aplicaron en una transacción y se verificaron en el catálogo
+  de PostgreSQL. [Modelo del backend desplegado](https://github.com/expastore/expastore-backend/blob/f60ebf1/src/modules/delivery-pins/deliveryPin.model.ts)
+- El comprador generó el PIN en el detalle de la orden. El administrador
+  confirmó la entrega con ese PIN y datos de recepción de QA. Tras recargar,
+  ambos perfiles vieron Entregado y el panel conservó `bank_transfer paid`.
+  Los cambios de esquema se limitaron a Railway staging.
