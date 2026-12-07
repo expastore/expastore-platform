@@ -17,7 +17,7 @@ envíos y PIN de entrega.
 | --- | --- | --- | --- |
 | 1 | Frontend · carga de páginas y rutas | Parcial | Inicio, login y catálogo renderizan. Validar rutas con datos y sesión. |
 | 2 | Frontend · diseño responsive | Parcial | Tres páginas sin desbordamiento en Chromium móvil y escritorio. Revisar flujos completos. |
-| 3 | Frontend · formularios y validaciones | Parcial | Vitest y Playwright aprobados. Validar con servicios reales. |
+| 3 | Frontend · formularios y validaciones | Falló | El checkout borra una identificación nueva y la fecha de transferencia puede mostrarse un día antes en administración. |
 | 4 | Frontend · inicio y cierre de sesión | Bloqueado | Casos locales aprobados. Repetir con sesión real en staging. |
 | 5 | Frontend · consola del navegador | Falló | Las rutas públicas registran errores de requests. |
 | 6 | Frontend · variables de entorno | Parcial | API, Socket.IO y Turnstile configurados para el preview. Producción sigue pendiente. |
@@ -30,7 +30,7 @@ envíos y PIN de entrega.
 | 13 | Backend · logs y manejo de errores | Parcial | Logs de arranque disponibles. Verificar errores de aplicación y alertas con el servicio activo. |
 | 14 | Backend · seguridad y CORS | Parcial | Guardrails locales aprobados. Validar orígenes y controles del despliegue. |
 | 15 | Integración · comunicación frontend-backend | Aprobado | El preview sirve datos reales de staging en los tres perfiles de navegador. |
-| 16 | Integración · flujos del negocio | Parcial | Un pedido de staging completó catálogo, carrito, checkout, pago ficticio y entrega propia con PIN. Quedan los demás flujos del sprint. |
+| 16 | Integración · flujos del negocio | Parcial | Un pedido nuevo en `03a832a` completó checkout con identificación guardada, pago ficticio y entrega propia con el PIN disponible para el comprador. |
 | 17 | Integración · CRUD | Parcial | Creación y lectura de dirección y pedido, y actualización de pago y entrega, verificadas en staging. |
 | 18 | Integración · persistencia de datos | Parcial | Tras recargar, comprador y administrador vieron el mismo pedido Entregado con el pago confirmado. |
 | 19 | Integración · regresión automatizada | Aprobado | 1.064 pruebas backend, 140 de Vitest y 71 de Playwright con API simulada. |
@@ -43,7 +43,7 @@ envíos y PIN de entrega.
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Rotación y migraciones de entrega verificadas en staging. Queda regularizar el permiso del autor para los previews automáticos. |
+| 29 | Cierre · errores pendientes | Bloqueado | Quedan la identificación nueva del checkout, la fecha de transferencia en administración y el permiso del autor para los previews automáticos. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 

@@ -92,3 +92,25 @@ ExpaStore. El seguimiento vigente está en el
   catálogo devolvieron `200`. El pedido de QA conservó la entrega y el pago.
   El token temporal de staging quedó revocado.
   [Despliegue de staging](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=c900e53f-5820-45cf-be1f-8c3ac7da1e51#deploy)
+
+## Pedido nuevo con el backend actualizado
+
+- El preview `b56be5b`, conectado al backend de staging `03a832a`, creó
+  `ORD-MXCJBMUU-E1A327` por USD 24,04 con un producto, dirección, tarifa y
+  método de transferencia de QA. El comprador cargó un comprobante sintético
+  y el administrador lo aprobó. El pedido quedó Pagado y luego pasó a
+  Procesando. No hubo transferencia de dinero.
+- El envío propio pasó a Enviado desde el panel. El comprador encontró el
+  PIN disponible sin regenerarlo y el administrador lo validó con datos de
+  recepción ficticios. Tras recargar, comprador y administrador vieron
+  Entregado y el pago confirmado. No hubo despacho físico.
+- El checkout borró el número al escribir una identificación nueva. Para
+  continuar, se guardó una identificación sintética en Facturación de la
+  cuenta y se seleccionó en el checkout. La lógica de sincronización del
+  checkout restablece el número cuando está seleccionada la opción nueva.
+  [Código del checkout desplegado](https://github.com/expastore/expastore-frontend/blob/b56be5b/src/features/checkout/model/useCheckoutReferenceData.ts#L190)
+- La fecha de transferencia ingresada fue 2026-12-06. El panel mostró
+  2026-12-05 en la sesión probada. El detalle convierte el valor a `Date` y
+  lo formatea en la zona horaria local. La discrepancia quedó pendiente de
+  corrección.
+  [Código del detalle de transferencia](https://github.com/expastore/expastore-frontend/blob/b56be5b/src/features/admin-payments/ui/transfers/TransferValidationDialog.tsx#L169)
