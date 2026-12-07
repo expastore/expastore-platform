@@ -2,7 +2,7 @@
 
 Fecha de actualización: 2026-12-06. Dictamen **NO-GO**.
 
-**5 de 31 controles aprobados.** Los resultados parciales indican evidencia
+**7 de 31 controles aprobados.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
 versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-production-validation.md).
 La [recuperación de Railway](../audits/2026-12-06-railway-staging-recovery.md)
@@ -23,11 +23,11 @@ envíos y PIN de entrega.
 | 5 | Frontend · consola del navegador | Falló | Las rutas públicas registran errores de requests. |
 | 6 | Frontend · variables de entorno | Parcial | API, Socket.IO y Turnstile configurados para el preview. Producción sigue pendiente. |
 | 7 | Frontend · compilación de producción | Aprobado | `build:check` aprobó tipado, compilación y presupuesto local. |
-| 8 | Backend · disponibilidad en Railway | Parcial | Candidato activo en staging. Producción sigue pendiente. |
+| 8 | Backend · disponibilidad en Railway | Aprobado | `03a832a` activo en producción. `/health` y `/health/ready` devolvieron `200`. |
 | 9 | Backend · endpoints de API | Parcial | Readiness y endpoints públicos responden en staging. La muestra autenticada incluye pedidos, pagos y PIN de entrega. |
 | 10 | Backend · autenticación y autorización | Parcial | PIN administrativo y activación de comprador comprobados en staging. |
 | 11 | Backend · roles y permisos | Parcial | Administrador accede al panel. El comprador y el visitante quedan fuera. Falta el rol administrativo limitado. |
-| 12 | Backend · conexión con PostgreSQL | Parcial | Las 32 migraciones de recuperación y las dos nuevas migraciones de entrega se verificaron en staging. Producción sigue pendiente. |
+| 12 | Backend · conexión con PostgreSQL | Aprobado | Readiness verificó la conexión en producción tras aplicar 26 migraciones, incluidas las dos de entrega. |
 | 13 | Backend · logs y manejo de errores | Parcial | Logs de arranque disponibles. Verificar errores de aplicación y alertas con el servicio activo. |
 | 14 | Backend · seguridad y CORS | Parcial | Guardrails locales aprobados. Validar orígenes y controles del despliegue. |
 | 15 | Integración · comunicación frontend-backend | Aprobado | El preview sirve datos reales de staging en los tres perfiles de navegador. |
@@ -44,7 +44,7 @@ envíos y PIN de entrega.
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Identificación nueva y fecha de transferencia corregidas y verificadas en staging. Queda el permiso del autor para previews automáticos. |
+| 29 | Cierre · errores pendientes | Bloqueado | Vercel bloqueó el despliegue automático desde GitHub y el proxy `/api/*` de `www` devuelve `403`. La tienda publicada usa la API pública directamente. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 

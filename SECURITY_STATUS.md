@@ -350,3 +350,10 @@ El nuevo despliegue del backend quedó activo y su arranque registró la
 conexión a PostgreSQL y la finalización de las migraciones. `/health/ready`
 respondió `200` con `ready` y el catálogo devolvió `200` con datos.
 [Despliegue verificado en Railway](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=61b1438c-2b61-4695-8dc7-9afc38323331#deploy)
+
+Más tarde el 2026-12-06 se recuperaron PostgreSQL y Redis de producción y
+se verificó un respaldo con una restauración aislada. El backend `03a832a`
+y el frontend `6d1864e` quedaron activos. Salud y catálogo respondieron
+desde la API pública y se verificó el origen web con credenciales. El proxy
+de Vercel sigue recibiendo el desafío de Cloudflare y el flujo autenticado
+de producción queda pendiente. [Registro de producción](docs/audits/2026-12-06-final-production-validation.md#recuperación-autorizada-de-producción)

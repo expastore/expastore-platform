@@ -75,3 +75,39 @@ comprobar respaldo y restore, y poner en servicio el candidato backend.
 Después, resolver el acceso del autor en Vercel y verificar un preview
 del candidato frontend contra ese staging, con referencias de entorno
 explícitas. Las pruebas autenticadas y la limpieza de datos quedan pendientes.
+## Revalidación de producción antes del pedido de QA
+
+Fecha de la comprobación: 2026-12-06. Esta sección registra la revisión de solo lectura posterior a las pruebas de staging.
+
+- Vercel sirve `www.expastore.com` con HTTP `200` desde `0ead058` (`main`). GitHub tiene `2eece40` en `main`. Las correcciones de checkout y fecha de transferencia están en el preview `6d1864e` y sus dos commits aún son locales. [Vercel producción](https://vercel.com/expastores-projects/expastore-frontend/5bNtMu13bYeWAGk3rBsnKdHKuqff)
+- Railway producción está conectado a `expastore/expastore-backend`, rama `main` (`4498b07` en GitHub). El backend carece de un despliegue activo y PostgreSQL y Redis figuran fuera de línea. El candidato probado `03a832a` está en `codex/staging-delivery-migrations`. [Railway producción](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4?environmentId=58d264ce-ad0b-4327-a1f1-01fb5e896291)
+- La API pública de producción y el dominio directo de Railway devolvieron `404 Application not found`. Las solicitudes a estado y catálogo a través del dominio web devolvieron `403`. Readiness de staging devolvió `200 ready`. La conexión de producción queda bloqueada hasta recuperar sus servicios y verificar el backend activo.
+
+## Recuperación autorizada de producción
+
+Fecha de la comprobación: 2026-12-06. Railway reactivó PostgreSQL 17 y
+Redis 8.2.1 sobre los volúmenes existentes. Redis devolvió `PONG` desde
+la consola privada. Antes de activar el backend se comprobó un respaldo
+lógico en formato custom de 4.611.206 bytes, guardado con permisos privados
+en el volumen de PostgreSQL como `expastore-backups/production-20261207T010833Z.dump`.
+`pg_restore --list` leyó el respaldo y la restauración en una instancia
+temporal PostgreSQL 17 con socket privado coincidió en los conteos de las
+79 tablas de `public`. El respaldo reside en el mismo volumen del servicio.
+
+- GitHub `main` avanzó por fast-forward de `4498b07` a `03a832a` en backend
+  y de `2eece40` a `6d1864e` en frontend. Railway esperó a CI y activó el
+  despliegue del backend desde GitHub. Aplicó 26 migraciones, incluidas las
+  dos reparaciones de envíos y PIN de entrega.
+  [Despliegue en Railway](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=58d264ce-ad0b-4327-a1f1-01fb5e896291&id=3fe1b43b-ee13-46db-bbda-484d8c35e342#deploy)
+- Vercel marcó la compilación automática de `6d1864e` como `BLOCKED`. Se
+  compiló el mismo SHA con la sesión autorizada y se promovió el paquete
+  precompilado, con `VITE_API_URL=https://api.expastore.com/api/v1` y
+  `VITE_SOCKET_URL=https://api.expastore.com`. El alias público se verificó
+  contra el ID promovido. El proxy `/api/*` de `www` aún devuelve el desafío
+  de Cloudflare con `403`. El navegador consultó la API pública directamente.
+  [Despliegue en Vercel](https://vercel.com/expastores-projects/expastore-frontend/DaFyGDfnTphs6jVzT2aauSuYmeGR)
+- `/health`, `/health/ready` y `/api/v1/products?limit=1` devolvieron `200`
+  en `api.expastore.com`. Readiness indicó `ready`; la API admitió el origen
+  `https://www.expastore.com` con credenciales y respondió `204` a una
+  consulta CORS `OPTIONS`. El catálogo web mostró 31 productos en Brave.
+  Esta revisión se limitó a salud y catálogo, sin crear pedidos.
