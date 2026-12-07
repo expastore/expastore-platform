@@ -41,7 +41,7 @@ desde el frontend `b56be5b`.
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Regularizar previews automáticos, rotar la credencial de PostgreSQL staging y comprobar que las diferencias de esquema se cubran en las migraciones antes del lanzamiento. |
+| 29 | Cierre · errores pendientes | Bloqueado | Rotación y reconexión de PostgreSQL staging verificadas. Quedan los previews automáticos y la cobertura de las diferencias de esquema en las migraciones antes del lanzamiento. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 

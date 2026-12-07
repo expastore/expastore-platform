@@ -345,5 +345,8 @@ la ruta de migración cubra las diferencias antes del lanzamiento.
 [Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)
 
 El 2026-12-06 una credencial de PostgreSQL de staging apareció en la salida
-de una comprobación de consola. Queda pendiente rotarla y verificar la
-reconexión del backend de staging.
+de una comprobación de consola. Ese mismo día se rotó en Railway staging.
+El nuevo despliegue del backend quedó activo y su arranque registró la
+conexión a PostgreSQL y la finalización de las migraciones. `/health/ready`
+respondió `200` con `ready` y el catálogo devolvió `200` con datos.
+[Despliegue verificado en Railway](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=61b1438c-2b61-4695-8dc7-9afc38323331#deploy)
