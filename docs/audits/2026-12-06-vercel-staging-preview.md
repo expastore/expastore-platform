@@ -71,3 +71,24 @@ ExpaStore. El seguimiento vigente está en el
   confirmó la entrega con ese PIN y datos de recepción de QA. Tras recargar,
   ambos perfiles vieron Entregado y el panel conservó `bank_transfer paid`.
   Los cambios de esquema se limitaron a Railway staging.
+
+## Migraciones reproducibles de entrega
+
+- El backend `03a832a` agregó dos migraciones posteriores al historial
+  existente. La primera permite `shipments.carrier_id` nulo y conserva su
+  clave foránea. La segunda completa propietarios faltantes desde el pedido,
+  exige `delivery_pins.user_id` con clave foránea y amplía `pin` a 255
+  caracteres cuando la columna heredada tiene un límite menor. La reversión
+  de código conserva el esquema para proteger los registros de entrega.
+  [Commit del backend](https://github.com/expastore/expastore-backend/commit/03a832ab06dcad97e79349123f272cec7e339f64)
+- Las pruebas locales con PGlite cubrieron los esquemas heredado, parcialmente
+  corregido y ya corregido, la reaplicación y la reversión transaccional
+  ante un PIN cuyo dueño no se pudo recuperar. Aprobaron arquitectura,
+  salud de código, seguridad SQL, tipado y 1.064 pruebas de Jest.
+- Railway staging aplicó las dos migraciones al arrancar sobre el esquema
+  corregido durante la prueba anterior. PostgreSQL 17 confirmó las dos
+  entradas en `sequelize_meta`, `carrier_id` anulable, `user_id` obligatorio,
+  `pin` de 255 caracteres y ambas claves foráneas válidas. Readiness y el
+  catálogo devolvieron `200`. El pedido de QA conservó la entrega y el pago.
+  El token temporal de staging quedó revocado.
+  [Despliegue de staging](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=c900e53f-5820-45cf-be1f-8c3ac7da1e51#deploy)

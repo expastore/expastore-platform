@@ -10,6 +10,8 @@ dejó `f60ebf1` activo en staging con respaldo restaurado y verificado.
 El [preview de Vercel](../audits/2026-12-06-vercel-staging-preview.md) ejecutó
 pruebas reales de catálogo, transferencia ficticia y cotización de envío
 desde el frontend `b56be5b`.
+El backend de staging avanzó a `03a832a` y aplicó las migraciones de
+envíos y PIN de entrega.
 
 | # | Control | Estado | Evidencia o condición de aprobación |
 | --- | --- | --- | --- |
@@ -24,7 +26,7 @@ desde el frontend `b56be5b`.
 | 9 | Backend · endpoints de API | Parcial | Readiness y endpoints públicos responden en staging. La muestra autenticada incluye pedidos, pagos y PIN de entrega. |
 | 10 | Backend · autenticación y autorización | Parcial | PIN administrativo y activación de comprador comprobados en staging. |
 | 11 | Backend · roles y permisos | Parcial | Administrador accede al panel. El comprador y el visitante quedan fuera. Falta el rol administrativo limitado. |
-| 12 | Backend · conexión con PostgreSQL | Parcial | Conexión y 32 migraciones verificadas en staging. Se corrigieron diferencias de esquema en `shipments` y `delivery_pins`. Producción sigue pendiente. |
+| 12 | Backend · conexión con PostgreSQL | Parcial | Las 32 migraciones de recuperación y las dos nuevas migraciones de entrega se verificaron en staging. Producción sigue pendiente. |
 | 13 | Backend · logs y manejo de errores | Parcial | Logs de arranque disponibles. Verificar errores de aplicación y alertas con el servicio activo. |
 | 14 | Backend · seguridad y CORS | Parcial | Guardrails locales aprobados. Validar orígenes y controles del despliegue. |
 | 15 | Integración · comunicación frontend-backend | Aprobado | El preview sirve datos reales de staging en los tres perfiles de navegador. |
@@ -41,7 +43,7 @@ desde el frontend `b56be5b`.
 | 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
-| 29 | Cierre · errores pendientes | Bloqueado | Rotación y reconexión de PostgreSQL staging verificadas. Quedan los previews automáticos y la cobertura de las diferencias de esquema en las migraciones antes del lanzamiento. |
+| 29 | Cierre · errores pendientes | Bloqueado | Rotación y migraciones de entrega verificadas en staging. Queda regularizar el permiso del autor para los previews automáticos. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
 

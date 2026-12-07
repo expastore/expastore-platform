@@ -339,9 +339,9 @@ El preview protegido de `b56be5b` se conectó a Railway staging mediante
 un alias dedicado, un origen exacto en CORS y CSRF y un widget Turnstile
 independiente de producción. Se comprobó el inicio de sesión administrativo
 con PIN. La prueba autenticada cubrió catálogo, carrito, checkout, pago
-ficticio y entrega propia con PIN en un pedido de QA. Se corrigió el esquema
-de `shipments` y `delivery_pins` en staging. Queda pendiente comprobar que
-la ruta de migración cubra las diferencias antes del lanzamiento.
+ficticio y entrega propia con PIN en un pedido de QA. El backend `03a832a`
+incorporó la corrección de `shipments` y `delivery_pins` al historial de
+migraciones. Ambas quedaron aplicadas y verificadas en staging el 2026-12-06.
 [Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)
 
 El 2026-12-06 una credencial de PostgreSQL de staging apareció en la salida
