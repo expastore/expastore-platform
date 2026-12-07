@@ -14,6 +14,20 @@ correcciones de facturación y fecha de transferencia verificadas en staging.
 El backend de staging avanzó a `03a832a` y aplicó las migraciones de
 envíos y PIN de entrega.
 
+En producción, el frontend [`c0304cd`](https://github.com/expastore/expastore-frontend/commit/c0304cd48421d92bd1a86e3c72bf76a853af06e3)
+actualiza el corazón de favoritos mientras el servidor confirma el cambio.
+Se verificó con una sesión real que agregar y quitar se refleja durante la
+solicitud y persiste tras recargar. Se retiró el favorito de prueba.
+La versión se compiló y promovió desde la sesión del propietario porque
+Vercel mantuvo bloqueada la integración automática.
+[Despliegue de Vercel](https://vercel.com/expastores-projects/expastore-frontend/2B5GyaqLH34rJ9yRphrj7D6iG478)
+
+Se publicaron [Sobre nosotros](https://www.expastore.com/about) en Empresa y
+[Centro de ayuda](https://www.expastore.com/help),
+[Preguntas frecuentes](https://www.expastore.com/faq) y
+[Contacto](https://www.expastore.com/contact) en Ayuda. Se verificaron el
+texto editorial y los enlaces del pie de página en el dominio público.
+
 | # | Control | Estado | Evidencia o condición de aprobación |
 | --- | --- | --- | --- |
 | 1 | Frontend · carga de páginas y rutas | Parcial | Inicio, login y catálogo renderizan. Validar rutas con datos y sesión. |
@@ -34,7 +48,7 @@ envíos y PIN de entrega.
 | 16 | Integración · flujos del negocio | Parcial | Un pedido nuevo en `03a832a` completó checkout con identificación guardada, pago ficticio y entrega propia con el PIN disponible para el comprador. |
 | 17 | Integración · CRUD | Parcial | Creación y lectura de dirección y pedido, y actualización de pago y entrega, verificadas en staging. |
 | 18 | Integración · persistencia de datos | Parcial | Tras recargar, comprador y administrador vieron el mismo pedido Entregado con el pago confirmado. |
-| 19 | Integración · regresión automatizada | Aprobado | 1.064 pruebas backend, 140 de Vitest y 73 de Playwright con API simulada. |
+| 19 | Integración · regresión automatizada | Aprobado | 1.069 pruebas backend, 141 de Vitest y 76 de Playwright con API simulada. |
 | 20 | Integración · usuarios y permisos distintos | Parcial | Comprador y administrador verificados con sesiones separadas. Falta el rol administrativo limitado. |
 | 21 | Limpieza · respaldo previo | Pendiente | Crear respaldo de la base objetivo y comprobar restore aislado. |
 | 22 | Limpieza · registros y dependencias | Pendiente | Inventariar datos de prueba, relaciones y efecto de eliminar. |
