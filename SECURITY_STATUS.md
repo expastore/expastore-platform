@@ -6,6 +6,18 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Resuelto
 
+### Ubicación aproximada en la alerta de inicio de sesión
+
+- Fecha de resolución: 2026-12-06.
+- El backend consulta GeoLite2 para resolver la ubicación a partir de la IP
+  pública. Puede usar un proveedor opcional cuando la base local carece de
+  cobertura y solo guarda en caché las consultas con ubicación.
+- El commit [`19f6feb`](https://github.com/expastore/expastore-backend/commit/19f6feb2f83b617782773fc82b24a5bb3fa0f04d)
+  aprobó 1.069 pruebas. Se comprobó en Railway staging y producción que el
+  backend genera la alerta con ubicación para una IPv4 y una IPv6 públicas
+  de ejemplo. Salud y catálogo de producción respondieron con HTTP 200.
+  [CI de producción](https://github.com/expastore/expastore-backend/actions/runs/47730080405)
+
 ### Toolchain de pruebas del backend sin advisories conocidos
 
 - Fecha: 2026-12-05.
@@ -292,6 +304,11 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
+
+### Recepción de la alerta de inicio de sesión en producción
+
+- La generación del texto con ubicación se verificó en Railway. La
+  confirmación en el buzón requiere un nuevo inicio de sesión en producción.
 
 ### Despliegue de controles antifraude de cupones
 
