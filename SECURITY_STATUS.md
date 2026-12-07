@@ -17,6 +17,13 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
   backend genera la alerta con ubicación para una IPv4 y una IPv6 públicas
   de ejemplo. Salud y catálogo de producción respondieron con HTTP 200.
   [CI de producción](https://github.com/expastore/expastore-backend/actions/runs/47730080405)
+- El usuario confirmó que el correo recibido en producción mostraba su
+  ubicación aproximada.
+- La alerta usa la hora de Ecuador continental (`America/Guayaquil`).
+  En Railway staging y producción se comprobó que el texto de la alerta
+  muestra la fecha local aunque el servidor esté en UTC.
+  [Corrección `df8fa35`](https://github.com/expastore/expastore-backend/commit/df8fa351477e64d3acf7d3e6ed6fabc6482c0f40)
+  · [CI de producción](https://github.com/expastore/expastore-backend/actions/runs/47730821517)
 
 ### Toolchain de pruebas del backend sin advisories conocidos
 
@@ -304,11 +311,6 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
-
-### Recepción de la alerta de inicio de sesión en producción
-
-- La generación del texto con ubicación se verificó en Railway. La
-  confirmación en el buzón requiere un nuevo inicio de sesión en producción.
 
 ### Despliegue de controles antifraude de cupones
 
