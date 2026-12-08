@@ -1,6 +1,6 @@
 # Sprint final de validación para producción
 
-Fecha de actualización: 2026-12-06. Dictamen **NO-GO**.
+Fecha de actualización: 2026-12-07. Dictamen **NO-GO**.
 
 **7 de 31 controles aprobados.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
@@ -27,6 +27,12 @@ Se publicaron [Sobre nosotros](https://www.expastore.com/about) en Empresa y
 [Preguntas frecuentes](https://www.expastore.com/faq) y
 [Contacto](https://www.expastore.com/contact) en Ayuda. Se verificaron el
 texto editorial y los enlaces del pie de página en el dominio público.
+
+El frontend [`338b87b`](https://github.com/expastore/expastore-frontend/commit/338b87b3e0d5853ab1f29d2031d192ed93c07e77)
+corrige el texto de WhatsApp en español e inglés para que el enlace del
+producto quede en una línea propia. En producción se comprobó que la URL
+de Anillo lovisa abre su ficha y que la imagen de la vista previa responde
+con HTTP 200. [Despliegue de Vercel](https://vercel.com/expastores-projects/expastore-frontend/6jo4xeuthUmrK1VgvfWDFGdjZZpu)
 
 | # | Control | Estado | Evidencia o condición de aprobación |
 | --- | --- | --- | --- |
