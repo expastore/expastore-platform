@@ -1,8 +1,8 @@
 # Sprint final de validación para producción
 
-Fecha de actualización: 2026-12-07. Dictamen **NO-GO**.
+Fecha de actualización: 2026-12-08. Dictamen **NO-GO**.
 
-**7 de 31 controles aprobados.** Los resultados parciales indican evidencia
+**12 de 31 controles aprobados.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
 versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-production-validation.md).
 La [recuperación de Railway](../audits/2026-12-06-railway-staging-recovery.md)
@@ -56,12 +56,12 @@ con HTTP 200. [Despliegue de Vercel](https://vercel.com/expastores-projects/expa
 | 18 | Integración · persistencia de datos | Parcial | Tras recargar, comprador y administrador vieron el mismo pedido Entregado con el pago confirmado. |
 | 19 | Integración · regresión automatizada | Aprobado | 1.069 pruebas backend, 141 de Vitest y 76 de Playwright con API simulada. |
 | 20 | Integración · usuarios y permisos distintos | Parcial | Comprador y administrador verificados con sesiones separadas. Falta el rol administrativo limitado. |
-| 21 | Limpieza · respaldo previo | Pendiente | Crear respaldo de la base objetivo y comprobar restore aislado. |
-| 22 | Limpieza · registros y dependencias | Pendiente | Inventariar datos de prueba, relaciones y efecto de eliminar. |
-| 23 | Limpieza · administrador y configuración indispensable | Pendiente | Verificar el conjunto que se preservará antes de borrar. |
-| 24 | Limpieza · eliminación de datos de prueba | Pendiente | Ejecutar una vez aprobadas las pruebas y verificados los controles 21–23. |
-| 25 | Limpieza · integridad de la base | Pendiente | Comprobar referencias, migraciones y conteos posteriores. |
-| 26 | Limpieza · acceso del administrador | Pendiente | Verificar inicio de sesión y acceso administrativo tras la limpieza. |
+| 21 | Limpieza · respaldo previo | Aprobado | Respaldo lógico de producción guardado en el volumen privado de PostgreSQL y restaurado en una instancia temporal aislada. |
+| 22 | Limpieza · registros y dependencias | Aprobado | Inventario de 81 tablas y ensayo de la operación sobre el respaldo restaurado. |
+| 23 | Limpieza · administrador y configuración indispensable | Aprobado | Se preservaron un superadministrador activo, sus sesiones vigentes, sus dispositivos asociados, el registro de migraciones y los ajustes técnicos de seguridad. |
+| 24 | Limpieza · eliminación de datos | Aprobado | Limpieza transaccional autorizada únicamente en PostgreSQL producción. Se invalidó la caché comercial de Redis producción. |
+| 25 | Limpieza · integridad de la base | Aprobado | Transacción con restricciones activas. Al cerrar quedaron un usuario y cero pedidos, pagos, productos y páginas del CMS. La API reportó disponibilidad y catálogo vacío. |
+| 26 | Limpieza · acceso del administrador | Parcial | La sesión conservada abrió el panel y mostró el catálogo y los métodos de pago vacíos. Queda pendiente verificar un inicio de sesión nuevo. |
 | 27 | Cierre · documentación Markdown | Aprobado | Control, roadmap y estado de seguridad actualizados. |
 | 28 | Cierre · registro de resultados | Aprobado | Evidencia inicial fechada y vinculada a commits. |
 | 29 | Cierre · errores pendientes | Bloqueado | Vercel bloqueó el despliegue automático desde GitHub y el proxy `/api/*` de `www` devuelve `403`. La tienda publicada usa la API pública directamente. |
