@@ -1,6 +1,6 @@
 # Sprint final de validación para producción
 
-Fecha de actualización: 2026-12-08. Dictamen **NO-GO**.
+Fecha de actualización: 2026-12-09. Dictamen **NO-GO**.
 
 **12 de 31 controles aprobados.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
@@ -34,6 +34,14 @@ producto quede en una línea propia. En producción se comprobó que la URL
 de Anillo lovisa abre su ficha y que la imagen de la vista previa responde
 con HTTP 200. [Despliegue de Vercel](https://vercel.com/expastores-projects/expastore-frontend/6jo4xeuthUmrK1VgvfWDFGdjZZpu)
 
+El backend [`569e34e`](https://github.com/expastore/expastore-backend/commit/569e34ebf56c786bddc59a67f74101ef3c97bef1)
+recupera las URLs guardadas de los transportistas y admite el formato anterior
+del número de guía al editar. Para Servientrega, sustituye la URL de ejemplo
+por la del logo oficial. El recurso devolvió HTTP 200 desde el origen de la
+tienda y las pruebas de regresión aprobaron en GitHub. Queda pendiente
+confirmar la edición con una sesión administrativa en producción.
+[Pruebas del backend](https://github.com/expastore/expastore-backend/actions/runs/48445920300)
+
 | # | Control | Estado | Evidencia o condición de aprobación |
 | --- | --- | --- | --- |
 | 1 | Frontend · carga de páginas y rutas | Parcial | Inicio, login y catálogo renderizan. Validar rutas con datos y sesión. |
@@ -43,7 +51,7 @@ con HTTP 200. [Despliegue de Vercel](https://vercel.com/expastores-projects/expa
 | 5 | Frontend · consola del navegador | Falló | Las rutas públicas registran errores de requests. |
 | 6 | Frontend · variables de entorno | Parcial | API, Socket.IO y Turnstile configurados para el preview. Producción sigue pendiente. |
 | 7 | Frontend · compilación de producción | Aprobado | `build:check` aprobó tipado, compilación y presupuesto local. |
-| 8 | Backend · disponibilidad en Railway | Aprobado | `03a832a` activo en producción. `/health` y `/health/ready` devolvieron `200`. |
+| 8 | Backend · disponibilidad en Railway | Aprobado | `569e34e` activo en producción. `/health/ready` devolvió `200`. |
 | 9 | Backend · endpoints de API | Parcial | Readiness y endpoints públicos responden en staging. La muestra autenticada incluye pedidos, pagos y PIN de entrega. |
 | 10 | Backend · autenticación y autorización | Parcial | PIN administrativo y activación de comprador comprobados en staging. |
 | 11 | Backend · roles y permisos | Parcial | Administrador accede al panel. El comprador y el visitante quedan fuera. Falta el rol administrativo limitado. |
@@ -54,7 +62,7 @@ con HTTP 200. [Despliegue de Vercel](https://vercel.com/expastores-projects/expa
 | 16 | Integración · flujos del negocio | Parcial | Un pedido nuevo en `03a832a` completó checkout con identificación guardada, pago ficticio y entrega propia con el PIN disponible para el comprador. |
 | 17 | Integración · CRUD | Parcial | Creación y lectura de dirección y pedido, y actualización de pago y entrega, verificadas en staging. |
 | 18 | Integración · persistencia de datos | Parcial | Tras recargar, comprador y administrador vieron el mismo pedido Entregado con el pago confirmado. |
-| 19 | Integración · regresión automatizada | Aprobado | 1.069 pruebas backend, 141 de Vitest y 76 de Playwright con API simulada. |
+| 19 | Integración · regresión automatizada | Aprobado | 1.073 pruebas backend, 141 de Vitest y 76 de Playwright con API simulada. |
 | 20 | Integración · usuarios y permisos distintos | Parcial | Comprador y administrador verificados con sesiones separadas. Falta el rol administrativo limitado. |
 | 21 | Limpieza · respaldo previo | Aprobado | Respaldo lógico de producción guardado en el volumen privado de PostgreSQL y restaurado en una instancia temporal aislada. |
 | 22 | Limpieza · registros y dependencias | Aprobado | Inventario de 81 tablas y ensayo de la operación sobre el respaldo restaurado. |
