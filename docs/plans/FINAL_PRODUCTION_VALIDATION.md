@@ -91,6 +91,15 @@ confirmar la edición con una sesión administrativa en producción.
 
 Para reconsiderar el GO web, completar CI de frontend, actualizar el secreto `VERCEL_TOKEN` del entorno `staging` y validar los candidatos con login nuevo, checkout y pedido de prueba. Confirmar los métodos de pago esperados. La suite actual exige transferencia y PayPal, mientras que staging devolvió transferencia y producción devolvió PayPhone. Verificar un respaldo reciente antes de activar el backend.
 
+### Segunda validación web del 2026-12-12
+
+El criterio de lanzamiento web pasa a PayPhone. Transferencia y PayPal salen del alcance de esta salida.
+
+- El frontend `5655aa5` aprobó build, cobertura, 141 pruebas unitarias y 89 E2E. El checkout automatizado cubre PayPhone simulado. El backend `66db92b` conserva sus cuatro controles de CI aprobados. [PR del frontend](https://github.com/expastore/expastore-frontend/pull/20) · [PR del backend](https://github.com/expastore/expastore-backend/pull/37)
+- Se renovó el token, se verificaron los identificadores de proyecto y equipo en Vercel y se configuraron en GitHub `staging`. Vercel aceptó `fac581a`, el commit de documentación atribuido por GitHub a la cuenta vinculada del propietario, y publicó los previews automático y manual. [Workflow manual](https://github.com/expastore/expastore-frontend/actions/runs/49036308043)
+- En el preview manual cargaron inicio, catálogo e inicio de sesión. Su endpoint público devolvió PayPhone activo. El endpoint de Railway staging devolvió transferencia bancaria como único método activo. [Preview manual](https://expastore-frontend-76vd87pnm-expastores-projects.vercel.app/)
+- La validación del cobro real sigue pendiente. Para promover el backend candidato se debe verificar su despliegue y el respaldo de producción.
+
 Queda pendiente verificar el alcance de un rol administrativo limitado y
 los demás flujos del sprint. Para migraciones,
 restauración y rollback, seguir
