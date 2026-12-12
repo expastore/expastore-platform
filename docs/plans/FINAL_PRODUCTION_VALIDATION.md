@@ -1,8 +1,8 @@
 # Sprint final de validación para producción
 
-Fecha de actualización: 2026-12-09. Dictamen **NO-GO**.
+Fecha de actualización: 2026-12-12. Dictamen **NO-GO**.
 
-**12 de 31 controles aprobados.** Los resultados parciales indican evidencia
+**12 de 31 controles aprobados en la matriz anterior.** Los resultados parciales indican evidencia
 limitada a pruebas locales o a una muestra de staging. El detalle de comandos,
 versiones y entornos está en el [registro inicial](../audits/2026-12-06-final-production-validation.md).
 La [recuperación de Railway](../audits/2026-12-06-railway-staging-recovery.md)
@@ -75,6 +75,21 @@ confirmar la edición con una sesión administrativa en producción.
 | 29 | Cierre · errores pendientes | Bloqueado | Vercel bloqueó el despliegue automático desde GitHub y el proxy `/api/*` de `www` devuelve `403`. La tienda publicada usa la API pública directamente. |
 | 30 | Cierre · commit final | Pendiente | Registrar el cierre tras validar datos y servicios. |
 | 31 | Cierre · aprobación para producción | Pendiente | Emitir aprobación con evidencia funcional y operativa. |
+
+## Validación de los candidatos del 2026-12-12
+
+**Dictamen vigente: NO-GO.**
+
+| Componente | Evidencia | Resultado |
+| --- | --- | --- |
+| Backend `66db92b` | Aprobó controles estáticos, compilación, cobertura, control de calidad y Gitleaks. Sin cambios de migraciones frente a `main`. [PR](https://github.com/expastore/expastore-backend/pull/37) | CI aprobada. Falta validar el candidato desplegado. |
+| Frontend `b9248e2` | Gitleaks aprobado. El lint estricto reportó 149 advertencias. Vercel bloqueó el preview automático por el acceso del autor. [PR](https://github.com/expastore/expastore-frontend/pull/20) | CI se detuvo antes de build, cobertura y Playwright. |
+| Preview manual `b9248e2` | El workflow se ejecutó con destino `staging`. Vercel rechazó el token durante `vercel pull`. [Run](https://github.com/expastore/expastore-frontend/actions/runs/49032256790) | Sin preview del candidato. |
+| Producción vigente | Inicio, catálogo y panel con sesión existente cargaron. La API respondió `ready` y devolvió PayPhone como único método de pago activo. | Humo básico aprobado sobre la versión vigente. |
+| Staging vigente | La API respondió `ready`. Se abrió la ficha de QA, se añadió una unidad y se llegó a Facturación. Se retiró la unidad y el carrito quedó vacío. | Humo aprobado hasta Facturación. |
+| Móvil `ed066af` | Dart 3.12.2 señaló 13 de 231 archivos con diferencias de formato. Flutter no pudo acceder a su archivo de bloqueo local. [Issue de CI](https://github.com/expastore/expastore-mobile/issues/9) | Formato fallido. Análisis y pruebas pendientes. |
+
+Para reconsiderar el GO web, completar CI de frontend, actualizar el secreto `VERCEL_TOKEN` del entorno `staging` y validar los candidatos con login nuevo, checkout y pedido de prueba. Confirmar los métodos de pago esperados. La suite actual exige transferencia y PayPal, mientras que staging devolvió transferencia y producción devolvió PayPhone. Verificar un respaldo reciente antes de activar el backend.
 
 Queda pendiente verificar el alcance de un rol administrativo limitado y
 los demás flujos del sprint. Para migraciones,
