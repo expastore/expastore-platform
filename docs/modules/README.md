@@ -1,58 +1,29 @@
-# Modulos
+# Mapa funcional transversal
 
-Indice base para el analisis modular de ExpaStore.
+Fecha de actualización: 2026-11-29.
 
-## Importante
+Este índice describe dependencias entre repositorios sin duplicar rutas,
+payloads ni detalles de implementación. El contrato HTTP canónico vive en
+[`expastore-backend/openapi/openapi.yaml`](https://github.com/expastore/expastore-backend/blob/main/openapi/openapi.yaml).
 
-Los archivos de esta carpeta ya no documentan el contrato HTTP oficial.
+| Dominio | Responsabilidad transversal | Fuentes propietarias |
+| --- | --- | --- |
+| Identidad y seguridad | Registro, PIN, sesión web/móvil, CSRF, 2FA, dispositivos y permisos | Backend: `src/modules/auth`, `src/modules/sessions`, `src/modules/security`; frontend: `src/features/auth`, `src/features/account-security` |
+| Catálogo | Productos, categorías, variantes, atributos, búsqueda y reseñas | Backend: `src/modules/products`, `src/modules/categories`; frontend: `src/features/catalog`, `src/features/product-detail`, `src/features/admin-product` |
+| Comercio | Carrito, cupones, checkout, órdenes, inventario y garantías | Backend: `src/modules/cart`, `src/modules/coupons`, `src/modules/orders`; frontend: `src/features/cart`, `src/features/checkout`, `src/features/orders`, `src/features/warranty` |
+| Pagos y entrega | PayPal, Payphone, transferencias, cuentas bancarias, shipping, pickup y PIN de entrega | Backend: `src/modules/payments`, `src/modules/shipping`; frontend: `src/features/payment`, `src/features/admin-payments`, `src/features/admin-shipping`, `src/features/delivery` |
+| Comunicación | Email, soporte, notificaciones, Web Push y Socket.IO | Backend: `src/modules/email-management`, `src/modules/notifications`; frontend: `src/features/admin-email`, `src/features/notifications` |
+| Administración | Usuarios, contenido, reportes, auditoría, backups y operación | Backend: `src/modules/admin` y módulos propietarios; frontend: `src/features/admin-*` |
 
-Si necesitas confirmar:
+## Documentación especializada
 
-- rutas
-- metodos
-- auth
-- CSRF
-- requests
-- responses
+- Arquitectura backend: [`expastore-backend/docs/BACKEND_ARCHITECTURE.md`](https://github.com/expastore/expastore-backend/blob/main/docs/BACKEND_ARCHITECTURE.md).
+- Arquitectura frontend: [`expastore-frontend/docs/FRONTEND_ARCHITECTURE.md`](https://github.com/expastore/expastore-frontend/blob/main/docs/FRONTEND_ARCHITECTURE.md).
+- Módulos backend: [`expastore-backend/docs/modules/`](https://github.com/expastore/expastore-backend/tree/main/docs/modules).
+- Estado de seguridad transversal: [`SECURITY_STATUS.md`](../../SECURITY_STATUS.md).
 
-usa [expastore-backend/openapi/openapi.yaml](https://github.com/expastore/expastore-backend/blob/main/openapi/openapi.yaml).
+## Regla de mantenimiento
 
-## Convencion
-
-Cada modulo debe documentar:
-
-- proposito
-- frontend involucrado
-- backend involucrado
-- flujos o endpoints relevantes a nivel funcional, sin redefinir el contrato oficial
-- dependencias cruzadas
-- automatizaciones o eventos
-- deuda conocida
-- preguntas abiertas
-
-## Modulos iniciales
-
-- [`auth-session.md`](./auth-session.md)
-- [`catalog-product.md`](./catalog-product.md)
-- [`checkout-payments.md`](./checkout-payments.md)
-- [`orders.md`](./orders.md)
-- [`shipping-addresses.md`](./shipping-addresses.md)
-- [`notifications-alerts.md`](./notifications-alerts.md)
-- [`admin-panel.md`](./admin-panel.md)
-- [`security.md`](./security.md)
-- [`content-popups.md`](./content-popups.md)
-- [`email-management.md`](./email-management.md)
-- [`warranty-claims.md`](https://github.com/expastore/expastore-backend/blob/main/docs/warranty-claims.md)
-
-## Prioridad sugerida de analisis
-
-1. Auth y sesion
-2. Checkout y pagos
-3. Orders
-4. Shipping y direcciones
-5. Notifications y alerts
-6. Admin
-7. Catalogo y producto
-8. Security
-9. Content y popups
-10. Email management
+Actualizar este mapa solo cuando cambien los límites entre repositorios o los
+dominios principales. Los nombres exactos de endpoints, archivos internos y
+componentes deben comprobarse en la fuente propietaria.

@@ -1,10 +1,179 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-11-14
+Fecha de actualización: 2026-12-06
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
 ## Resuelto
+
+### Ubicación aproximada en la alerta de inicio de sesión
+
+- Fecha de resolución: 2026-12-06.
+- El backend consulta GeoLite2 para resolver la ubicación a partir de la IP
+  pública. Puede usar un proveedor opcional cuando la base local carece de
+  cobertura y solo guarda en caché las consultas con ubicación.
+- El commit [`19f6feb`](https://github.com/expastore/expastore-backend/commit/19f6feb2f83b617782773fc82b24a5bb3fa0f04d)
+  aprobó 1.069 pruebas. Se comprobó en Railway staging y producción que el
+  backend genera la alerta con ubicación para una IPv4 y una IPv6 públicas
+  de ejemplo. Salud y catálogo de producción respondieron con HTTP 200.
+  [CI de producción](https://github.com/expastore/expastore-backend/actions/runs/47730080405)
+- El usuario confirmó que el correo recibido en producción mostraba su
+  ubicación aproximada.
+- La alerta usa la hora de Ecuador continental (`America/Guayaquil`).
+  En Railway staging y producción se comprobó que el texto de la alerta
+  muestra la fecha local aunque el servidor esté en UTC.
+  [Corrección `df8fa35`](https://github.com/expastore/expastore-backend/commit/df8fa351477e64d3acf7d3e6ed6fabc6482c0f40)
+  · [CI de producción](https://github.com/expastore/expastore-backend/actions/runs/47730821517)
+
+### Toolchain de pruebas del backend sin advisories conocidos
+
+- Fecha: 2026-12-05.
+- Jest se actualizó de la línea 29 a `30.5.2`, junto con sus tipos, y las
+  dependencias transitivas `glob`/`minimatch` quedaron fijadas en versiones
+  corregidas compatibles con la instrumentación de cobertura.
+- `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
+  found`; el typecheck y las 185 suites con 931 pruebas también aprobaron.
+- Referencia backend: `fe9b682`.
+
+### Pirámide de pruebas y cobertura del frontend
+
+- Fecha: 2026-12-05.
+- Se incorporaron Vitest, Testing Library, jsdom y cobertura V8 para separar
+  pruebas unitarias/de integración de los flujos completos de Playwright.
+- El núcleo crítico cubierto incluye checkout, pricing, autorización
+  administrativa, guards de rutas, matriz de variantes, sanitización,
+  validaciones ecuatorianas, errores HTTP y componentes base.
+- 78 pruebas unitarias/de integración aprobaron con 96,32% de statements,
+  91,27% de branches, 100% de functions y 97% de lines. CI impide bajar de
+  90% en statements/functions/lines y 85% en branches sobre ese núcleo.
+- Las 57 pruebas E2E continuaron verdes. Arquitectura FSD, code-health,
+  typecheck, lint estricto, build, presupuesto de bundle y audit también
+  aprobaron.
+- Las pruebas detectaron que `escapeHtml` no escapaba cuatro metacaracteres a
+  pesar de su contrato; la implementación y su regresión quedaron corregidas.
+- Referencia frontend: `95dce42`. CI `47569805075` y Secret Scan
+  `47569805118`, ambos aprobados.
+
+### Preparación local de resiliencia, abuso y recuperación
+
+- Fecha: 2026-12-05.
+- El backend expone probes separados de vida y disponibilidad, comprueba
+  PostgreSQL y Redis, limita tiempos y reutilización de sockets, y aplica
+  límites de profundidad, nodos y tamaño a cuerpos JSON.
+- El rate limit distribuido se verificó con dos instancias Express contra el
+  mismo Redis: las tres primeras solicitudes fueron aceptadas y la cuarta fue
+  bloqueada con `429`.
+- Una base PostgreSQL vacía aplicó 166 migraciones; el backup binario se
+  restauró en otra base con 80 tablas públicas, 166 entradas del ledger y cero
+  migraciones pendientes en ambos lados.
+- La imagen Docker vigente alcanzó `healthy`. Tras terminar deliberadamente el
+  proceso Node, la política de reinicio elevó el contador de 0 a 1 y el probe
+  volvió a `ready`. También se corrigió un handler global que podía conservar
+  un proceso zombi ante errores fatales durante el bootstrap.
+- La prueba HTTP local completó 1.000 solicitudes con concurrencia 50, cero
+  fallos, 2.597,8 solicitudes/s, p95 de 35,8 ms y p99 de 67,3 ms. Estas cifras
+  son evidencia funcional local, no una capacidad garantizada de producción.
+- Se retiró la ruta administrativa bancaria duplicada y el contrato OpenAPI
+  quedó en 513 operaciones sin nuevas discrepancias ni cambios incompatibles.
+- Referencias backend: `4542689`, `8b455f4`, `85da5fc` y `874ed60`.
+  Referencia frontend: `13cfd43`.
+- Validación final: backend con release check, arquitectura, code-health,
+  guard SQL, OpenAPI/SDK, build, audit sin hallazgos altos o críticos y 184
+  suites/926 pruebas, también bajo cobertura; frontend con arquitectura,
+  code-health, typecheck, lint estricto, build, audit sin vulnerabilidades
+  conocidas y 57/57 E2E.
+- CI final backend: Quality Check `47568661102` y Secret Scan `47568661191`,
+  ambos aprobados sobre `874ed60`.
+- CI final backend: Quality Check `47568661102` y Secret Scan `47568661191`,
+  ambos aprobados sobre `874ed60`.
+- Evidencia detallada:
+  [auditoría local del 2026-12-05](docs/audits/2026-12-05-local-readiness.md).
+
+### React Router sin advisories conocidos
+
+- Fecha: 2026-12-02.
+- El frontend actualizó `react-router-dom` y su dependencia `react-router` de
+  `7.18.3` a `7.18.5`, cerrando dos advisories altos y uno moderado reportados
+  por `pnpm audit`.
+- Referencia frontend: `c422da2`.
+- Validación local con Node.js `24.22.3` y pnpm `11.4.0`: audit sin
+  vulnerabilidades conocidas, release check, arquitectura, code-health,
+  typecheck, lint estricto, build, presupuesto de bundle y 57/57 E2E.
+
+### Minimización de datos personales en logs
+
+- Fecha: 2026-12-02.
+- Los dos loggers backend comparten ahora una frontera de redacción que conserva
+  la protección de credenciales, claves, tarjetas, CVV y SSN, y añade correo,
+  remitente/destinatario, teléfono, documento e IP.
+- `requestId` y `userId` permanecen disponibles para correlación operativa.
+- Referencia backend: `0fa7e46`.
+- Validación local: 14 regresiones focalizadas, typecheck, arquitectura y
+  code-health aprobados. La suite completa se repitió al cierre de la auditoría.
+
+### Cupones: minimización, retención y degradación antifraude
+
+- Fecha: 2026-11-30.
+- Los eventos nuevos tokenizan IP, documento, correo y teléfono mediante
+  HMAC-SHA256 con separación por tipo; no escriben los valores normalizados.
+- La migración aditiva conserva los registros históricos hasta su vencimiento,
+  pero constraints `NOT VALID` impiden nuevas escrituras en las columnas de
+  texto incluso durante un rollback de aplicación.
+- La retención es configurable entre 1 y 90 días, con 30 días como valor
+  recomendado, y el scheduler purga los eventos vencidos.
+- Producción debe declarar una política: `deny_coupon` rechaza únicamente el
+  descuento ante degradación; `allow_with_alert` queda como excepción explícita.
+- Referencias backend: implementación `bfb215e`, Gitleaks sobre Node 24
+  `9618239` y ajuste de aislamiento de la prueba de migración `9bb1cfe`.
+- Validación local: release checks, arquitectura, code-health, typecheck, build,
+  176 suites y 906 pruebas con Node.js `24.22.3`.
+- Validación CI: backend Quality Check `46561049234` y Gitleaks `46561048911`;
+  frontend Quality Check `46560294003` y Gitleaks `46560294168`, todos
+  aprobados. El frontend adoptó Gitleaks v3 en `d59131c`.
+
+### Auditoría y actualización de dependencias
+
+- Fecha: 2026-11-29.
+- Backend y frontend se actualizaron dentro de sus líneas compatibles; se
+  aplicaron overrides selectivos para dependencias transitivas con advisories.
+- `pnpm audit --audit-level=moderate` responde `No known vulnerabilities
+  found` en ambos repositorios con Node.js `24.22.3` y pnpm `11.4.0`.
+- Referencias de dependencias: backend `52e742b`; frontend `e358278`.
+- Los workflows dejaron las acciones con runtime Node 20 y adoptaron
+  `actions/checkout@v7`, `actions/setup-node@v7` y `pnpm/action-setup@v6` en
+  backend `244b2ba` y frontend `b87c729`.
+- Validación backend: release check, arquitectura, code-health, OpenAPI/SDK y
+  175 suites con 902 pruebas aprobadas.
+- Validación frontend: instalación congelada y verificación del commit en clon
+  limpio, release check, arquitectura, code-health, build y 57/57 E2E.
+- Validación CI final: backend Quality Check `46316015291` y Gitleaks
+  `46316015285`; frontend Quality Check `46316024181` y Gitleaks `46316024170`,
+  todos aprobados sin la advertencia anterior de runtime Node 20.
+
+### Cloudinary con recurso descartable
+
+- Fecha: 2026-11-29.
+- El harness opt-in subió una imagen PNG de un píxel, verificó URL HTTPS y
+  `publicId`, y eliminó el recurso en la misma ejecución.
+- La ejecución usó la carpeta reservada `verification-disposable`; no quedó un
+  artefacto intencionalmente persistido.
+
+### Adopción de Node.js 24.22.3 LTS
+
+- Fecha: 2026-11-29.
+- Backend y frontend quedaron alineados con Node.js `24.22.3` como versión
+  mínima y único major admitido (`>=24.22.3 <25`).
+- La configuración incluye `engines`, `.nvmrc`, CI, release checks y las
+  imágenes Docker del backend; Dependabot también vigila la imagen base.
+- Referencias: backend `283ba4b`; frontend `0b0bdeb` y `360e448`.
+- Validación local: instalación congelada, release checks, builds, 902 pruebas
+  backend y 57/57 E2E frontend.
+- Validación CI: backend Quality Check `46311712035` y Gitleaks `46311712083`;
+  frontend Quality Check `46311708769` y Gitleaks `46311708722`, todos
+  aprobados.
+- El preview frontend de Vercel no se generó porque el autor Git no tiene acceso
+  al proyecto de Vercel; es un pendiente operativo de permisos, no un fallo del
+  runtime ni de los gates de seguridad.
 
 ### Cupones: autorización granular, límites y contratos de error
 
@@ -143,15 +312,13 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 
 ## Pendiente
 
-### Privacidad y disponibilidad de señales antifraude de cupones
+### Despliegue de controles antifraude de cupones
 
-`coupon_security_events` conserva documento de facturación, correo y teléfono normalizados en campos consultables e indexados; solo la IP está hasheada. No se encontró una política técnica explícita de retención, minimización o purga para estos registros. Además, la evaluación antifraude permite continuar el checkout cuando falla la consulta de señales.
-
-Antes de cambiar el esquema o la política de disponibilidad se debe acordar con seguridad/privacidad: propósito y plazo de conservación, RBAC de reportes, tokenización o minimización, borrado verificable, observabilidad de fallos y criterio fail-open/fail-closed. La evidencia y clasificación completas están en `expastore-backend/docs/audits/2026-11-14-coupons-audit.md` (hallazgos CPN-09 y CPN-10).
-
-### Auditoría externa de dependencias backend
-
-El backend no ha sido validado contra el servicio externo de auditoría npm en este entorno. Ejecutar `pnpm audit --audit-level=moderate` en un entorno confiable antes del siguiente rollout productivo y documentar el resultado.
+La migración quedó aplicada en Railway staging con el backend `f60ebf1`
+el 2026-12-06. Se verificaron las tres columnas HMAC y las tres restricciones
+de texto. CPN-09 y CPN-10 siguen pendientes de verificar escrituras nuevas,
+observar una purga real y probar la entrega de alertas.
+[Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
 
 ### Release readiness contra producción real
 
@@ -159,4 +326,53 @@ El backend no ha sido validado contra el servicio externo de auditoría npm en e
 
 ### Integración SMTP real
 
-La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. El mismo criterio aplica a los harnesses preparados para Cloudinary, restore y tracking.
+La integración dispone ahora de un harness opt-in con TLS estricto, envío único y comprobación IMAP por asunto. Sigue pendiente ejecutar STARTTLS, autenticación y round-trip contra un relay y buzón descartables reales antes de considerarla validada externamente. Cloudinary ya fue validado con upload/delete descartable; restore y tracking continúan pendientes de recursos descartables reales.
+
+### Staging, migraciones, restore y smoke autenticado
+
+El acceso por CLI quedó verificado el 2026-11-30. Railway contiene entornos
+separados `production` y `staging`, pero no permite iniciar PostgreSQL, Redis ni
+backend porque el trial del workspace expiró y exige seleccionar un plan. Los
+dominios backend responden actualmente con `404` del fallback de Railway; no se
+aplicaron migraciones ni se modificaron volúmenes.
+
+El 2026-12-06 el panel de Railway mostró backend, PostgreSQL y Redis fuera de
+servicio en producción. El dominio público de la API devolvió `404` de fallback.
+En staging, el intento con `22a5be4` quedó en `Crashed`. PostgreSQL y Redis
+figuraban offline y sus nombres privados no resolvían durante el arranque.
+[Evidencia del sprint final](docs/audits/2026-12-06-final-production-validation.md)
+
+Vercel sí aprobó un preview aislado del frontend `d59131c` con Node.js 24.x,
+pnpm `11.4.0` y URLs explícitas hacia el backend de staging: deployment
+`dpl_HaMPcpRrA5iCVsMhkHev8UeRzZLi`. En aquella revisión el preview respondió
+`200` con las cabeceras esperadas. La indisponibilidad del backend impidió
+completar el smoke funcional.
+
+Más tarde el 2026-12-06 se recuperaron PostgreSQL y Redis de staging, se
+restauró un respaldo lógico en una instancia aislada y se desplegó
+`f60ebf1`. Readiness y las comprobaciones públicas aprobaron. Siguen
+pendientes la purga y las alertas.
+[Evidencia de recuperación](docs/audits/2026-12-06-railway-staging-recovery.md)
+
+El preview protegido de `b56be5b` se conectó a Railway staging mediante
+un alias dedicado, un origen exacto en CORS y CSRF y un widget Turnstile
+independiente de producción. Se comprobó el inicio de sesión administrativo
+con PIN. La prueba autenticada cubrió catálogo, carrito, checkout, pago
+ficticio y entrega propia con PIN en un pedido de QA. El backend `03a832a`
+incorporó la corrección de `shipments` y `delivery_pins` al historial de
+migraciones. Ambas quedaron aplicadas y verificadas en staging el 2026-12-06.
+[Evidencia del preview](docs/audits/2026-12-06-vercel-staging-preview.md)
+
+El 2026-12-06 una credencial de PostgreSQL de staging apareció en la salida
+de una comprobación de consola. Ese mismo día se rotó en Railway staging.
+El nuevo despliegue del backend quedó activo y su arranque registró la
+conexión a PostgreSQL y la finalización de las migraciones. `/health/ready`
+respondió `200` con `ready` y el catálogo devolvió `200` con datos.
+[Despliegue verificado en Railway](https://railway.com/project/16d9b935-4ce5-49c1-be71-8e776a74c8a4/service/1ca4bb6d-ecb9-49aa-88b1-5879df72ede7?environmentId=8d33db8d-4db7-4740-b5a4-3e32c6547b29&id=61b1438c-2b61-4695-8dc7-9afc38323331#deploy)
+
+Más tarde el 2026-12-06 se recuperaron PostgreSQL y Redis de producción y
+se verificó un respaldo con una restauración aislada. El backend `03a832a`
+y el frontend `6d1864e` quedaron activos. Salud y catálogo respondieron
+desde la API pública y se verificó el origen web con credenciales. El proxy
+de Vercel sigue recibiendo el desafío de Cloudflare y el flujo autenticado
+de producción queda pendiente. [Registro de producción](docs/audits/2026-12-06-final-production-validation.md#recuperación-autorizada-de-producción)
