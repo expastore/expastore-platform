@@ -100,6 +100,12 @@ El criterio de lanzamiento web pasa a PayPhone. Transferencia y PayPal salen del
 - En el preview manual cargaron inicio, catálogo e inicio de sesión. Su endpoint público devolvió PayPhone activo. El endpoint de Railway staging devolvió transferencia bancaria como único método activo. [Preview manual](https://expastore-frontend-76vd87pnm-expastores-projects.vercel.app/)
 - Se verificó el cobro real del 2026-12-09. La evidencia de PayPhone muestra una venta web aprobada y la confirmación del pedido en `www.expastore.com` muestra PayPhone con estado `Confirmado`. La evidencia corresponde al entorno productivo, independiente del candidato de backend `66db92b`. La API vigente devolvió `ready`. Antes de promover el candidato se debe confirmar un respaldo reciente. Railway no muestra respaldos de volumen de PostgreSQL en producción.
 
+### Respaldo de PostgreSQL y validación en staging
+
+El 2026-12-12 a las 18:01 de Ecuador se generó un respaldo lógico comprimido de PostgreSQL desde el panel administrativo de producción. La copia de 299,17 KB siguió visible al recargar. El directorio configurado del backup se encuentra bajo el punto de montaje del volumen persistente del backend. No se ejecutó una restauración.
+
+El PR [#38](https://github.com/expastore/expastore-backend/pull/38) integró el candidato de backend en `staging`. Railway detectó el commit `ff8d2c8` por la integración de GitHub. [CI de staging](https://github.com/expastore/expastore-backend/actions/runs/49038108315)
+
 Queda pendiente verificar el alcance de un rol administrativo limitado y
 los demás flujos del sprint. Para migraciones,
 restauración y rollback, seguir
