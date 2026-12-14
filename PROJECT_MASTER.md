@@ -1,6 +1,6 @@
 # PROJECT MASTER — ExpaStore
 
-Fecha de última actualización: 2026-12-06.
+Fecha de última actualización: 2026-12-13.
 
 ## 1. Resumen ejecutivo
 
@@ -11,11 +11,14 @@ backend aprobadas y una línea base local reproducible con Node.js 24.22.3. Esto
 no permite afirmar un porcentaje global de avance ni autorizar producción:
 faltan staging, restore, varios proveedores externos y aprobación funcional.
 
-Dictamen actual: **NO-GO**.
+El último dictamen registrado para la apertura comercial integral es
+**NO-GO**. La publicación de cambios puntuales tiene su propia evidencia.
+El [minifacturador](docs/modules/FACTURACION_ELECTRONICA.md) está desplegado
+con la emisión real desactivada y la simulación limitada a una base local.
 
 El [control del sprint final](docs/plans/FINAL_PRODUCTION_VALIDATION.md)
-registra la revalidación local y los bloqueos en el despliegue. La limpieza
-de base de datos queda pendiente de aprobar las pruebas y comprobar el respaldo.
+registra la validación por entorno, el respaldo restaurado y la limpieza
+autorizada ya ejecutada. La aprobación para la apertura comercial sigue pendiente.
 
 ## 2. Objetivos del proyecto
 

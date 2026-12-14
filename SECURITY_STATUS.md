@@ -194,7 +194,7 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - También se cerraron dos superficies de abuso de recursos: la cantidad acumulada por línea ahora respeta el máximo canónico de 50 y la fusión de carrito invitado procesa como máximo 50 líneas.
 - Referencias backend: commits `bc12322`, `6e21ffe` y `5fb3e4e`. Contrato y documentación: `f8d436f` y `c4156dd`.
 - Validado con arquitectura, typecheck, gate y lint OpenAPI, pruebas específicas de límites/concurrencia/contrato y suite completa: 164 suites, 865 tests.
-- Riesgo transversal pendiente para la fase `orders`: la confirmación de una orden todavía no convierte o vacía el carrito de forma atómica en backend; el frontend invoca la limpieza sin esperar su resultado.
+- La consistencia entre checkout y carrito se sigue en la sección «Pendiente».
 
 ### Flujos críticos de comercio y restauración endurecidos
 
@@ -311,6 +311,16 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
 ## Pendiente
+
+### Consistencia entre checkout y carrito
+
+La implementación local del 2026-12-13 descuenta las cantidades compradas
+dentro de la transacción de confirmación del checkout o del pago en línea,
+según el método. El frontend consulta el saldo del carrito al finalizar.
+Las comprobaciones aisladas con dependencias simuladas cubrieron el descuento
+por variante, la conservación de artículos y el reintento de confirmación.
+Quedan pendientes los controles completos de ambos repositorios, el ensayo
+con PostgreSQL y proveedores de staging, y los commits de referencia.
 
 ### Despliegue de controles antifraude de cupones
 

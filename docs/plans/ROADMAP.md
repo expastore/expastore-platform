@@ -1,6 +1,6 @@
 # Roadmap transversal hacia producción
 
-Fecha de actualización: 2026-12-06.
+Fecha de actualización: 2026-12-13.
 
 Este documento contiene únicamente trabajo futuro o pendiente de alcance
 transversal. Los planes ya ejecutados se conservan en Git; la implementación y
@@ -11,9 +11,16 @@ sus contratos pertenecen a los repositorios de aplicación.
 ### Sprint final — Validación para producción
 
 El [control de 31 verificaciones](FINAL_PRODUCTION_VALIDATION.md) registra la
-validación por entorno y mantiene el dictamen **NO-GO**. El backend público
-devuelve el fallback de Railway. La evidencia inicial queda en la
+validación por entorno y mantiene el dictamen **NO-GO** para la apertura
+comercial integral. El último despliegue del minifacturador confirmó un
+HTTP 200 en el backend público. La evidencia inicial queda en la
 [revisión del 2026-12-06](../audits/2026-12-06-final-production-validation.md).
+
+### Facturación electrónica
+
+Regularizar el RUC y completar la certificación, la emisión y la entrega
+real antes de activarlas. El estado de lo ya desplegado y verificado se
+mantiene en [Facturación electrónica](../modules/FACTURACION_ELECTRONICA.md).
 
 ### SPRINT-01 — Recuperar una línea base reproducible
 

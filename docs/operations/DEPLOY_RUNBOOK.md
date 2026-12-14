@@ -2,7 +2,7 @@
 
 Secuencia operativa vigente para deploy, validacion y rollback.
 
-Fecha de actualización: 2026-11-30.
+Fecha de actualización: 2026-12-13.
 
 ## Pre-release
 
@@ -106,6 +106,12 @@ curl -I https://api.expastore.com/health
 - confirmar que `/api/*` y `/socket.io/*` siguen funcionando same-origin
 
 ## Smoke manual post-deploy
+
+Mientras la emisión fiscal siga desactivada, verificar facturación en
+producción mediante consultas de solo lectura. Confirmar el commit servido
+por Railway y Vercel, la disponibilidad de las páginas de facturas y la
+ausencia de la ruta de simulación en la API pública.
+[Estado y evidencia de facturación](../modules/FACTURACION_ELECTRONICA.md).
 
 1. Login passwordless.
 2. Catalogo y PDP.

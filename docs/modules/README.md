@@ -1,6 +1,6 @@
 # Mapa funcional transversal
 
-Fecha de actualización: 2026-11-29.
+Fecha de actualización: 2026-12-13.
 
 Este índice describe dependencias entre repositorios sin duplicar rutas,
 payloads ni detalles de implementación. El contrato HTTP canónico vive en
@@ -12,6 +12,7 @@ payloads ni detalles de implementación. El contrato HTTP canónico vive en
 | Catálogo | Productos, categorías, variantes, atributos, búsqueda y reseñas | Backend: `src/modules/products`, `src/modules/categories`; frontend: `src/features/catalog`, `src/features/product-detail`, `src/features/admin-product` |
 | Comercio | Carrito, cupones, checkout, órdenes, inventario y garantías | Backend: `src/modules/cart`, `src/modules/coupons`, `src/modules/orders`; frontend: `src/features/cart`, `src/features/checkout`, `src/features/orders`, `src/features/warranty` |
 | Pagos y entrega | PayPal, Payphone, transferencias, cuentas bancarias, shipping, pickup y PIN de entrega | Backend: `src/modules/payments`, `src/modules/shipping`; frontend: `src/features/payment`, `src/features/admin-payments`, `src/features/admin-shipping`, `src/features/delivery` |
+| [Facturación electrónica](FACTURACION_ELECTRONICA.md) | Consulta y descarga de comprobantes, conciliación de pagos sin factura y emisión simulada local | Backend: `src/modules/facturacion`; frontend: `src/features/facturas` |
 | Comunicación | Email, soporte, notificaciones, Web Push y Socket.IO | Backend: `src/modules/email-management`, `src/modules/notifications`; frontend: `src/features/admin-email`, `src/features/notifications` |
 | Administración | Usuarios, contenido, reportes, auditoría, backups y operación | Backend: `src/modules/admin` y módulos propietarios; frontend: `src/features/admin-*` |
 
