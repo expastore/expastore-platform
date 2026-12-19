@@ -1,6 +1,6 @@
 # Estado de seguridad
 
-Fecha de actualización: 2026-12-06
+Fecha de actualización: 2026-12-19
 
 Este documento resume los hallazgos de seguridad resueltos recientemente y las validaciones que todavía requieren un entorno externo o infraestructura real.
 
@@ -310,7 +310,63 @@ Este documento resume los hallazgos de seguridad resueltos recientemente y las v
 - Referencia backend: commit `03fb92f`.
 - Validado con 140 suites y 700 tests, arquitectura, typecheck, schema, OpenAPI y build; las superficies afectadas cargaron en Google Chrome sin errores de consola.
 
+### Hardening técnico verificable para SGSI/PIMS
+
+- Fecha de resolución técnica: 2026-12-19.
+- El backend ejecuta la imagen como usuario `node`, limita las rutas mutables,
+  excluye archivos sensibles del contexto Docker, audita dependencias en CI,
+  fija las Actions a hashes y genera un SBOM CycloneDX. El cambio propietario
+  se integró mediante el [PR backend 47](https://github.com/expastore/expastore-backend/pull/47)
+  en [`ab7fcc3`](https://github.com/expastore/expastore-backend/commit/ab7fcc3a0107140cecc18ce9016414feac92ec7f).
+- Backend CI aprobó checks estáticos, 212 suites con 1.137 pruebas, cobertura y
+  quality gate. Gitleaks y el workflow SBOM también aprobaron:
+  [CI](https://github.com/expastore/expastore-backend/actions/runs/50503543962),
+  [Gitleaks](https://github.com/expastore/expastore-backend/actions/runs/50503543918)
+  y [SBOM](https://github.com/expastore/expastore-backend/actions/runs/50503544023).
+- El frontend incorpora auditoría de dependencias en CI, validador de
+  baseline, Actions fijadas, Dependabot semanal, HSTS, referrer policy y SBOM.
+  Vite se actualizó preventivamente de `8.4.0` a `8.4.4`; la versión anterior
+  no pertenecía a los rangos publicados de `CVE-2026-140097`.
+- El cambio frontend se integró mediante el
+  [PR frontend 26](https://github.com/expastore/expastore-frontend/pull/26)
+  en [`a40c5c3`](https://github.com/expastore/expastore-frontend/commit/a40c5c3e605485ae1f6d31deff76f47b912b051c).
+  Aprobaron arquitectura, lint, baseline, build, cobertura, 144 pruebas
+  unitarias, 108 E2E con una opt-in omitida, Gitleaks, SBOM y el preview de
+  Vercel: [CI](https://github.com/expastore/expastore-frontend/actions/runs/50503609444),
+  [Gitleaks](https://github.com/expastore/expastore-frontend/actions/runs/50503609374)
+  y [SBOM](https://github.com/expastore/expastore-frontend/actions/runs/50503609375).
+- La imagen backend local se ejecutó con UID 1000, permitió escritura en
+  `uploads`, `logs` y `backups` y rechazó escritura en `/app`. Esta evidencia
+  local no sustituye la validación de la imagen desplegada.
+
 ## Pendiente
+
+### Programa SGSI/PIMS
+
+- Fecha de revisión local: 2026-12-19.
+- Se evaluaron frontend, backend, CI y documentación frente a ISO/IEC
+  27001:2022/Amd 1:2024, ISO/IEC 27701:2025 y los Trust Services Criteria
+  vigentes de SOC 2. La [evaluación de brecha](docs/audits/2026-12-19-sgsi-gap-assessment.md)
+  no constituye certificación ni atestación.
+- SAST especializado sigue abierto. GitHub confirmó por API que ambos
+  repositorios son privados y que code scanning no está habilitado. Los
+  intentos autorizados de activar Code Security y Advanced Security devolvieron
+  `422`: la organización no ha adquirido la licencia requerida. Se probó
+  Semgrep CE `1.189.0`, fijado al
+  digest oficial y con métricas deshabilitadas, pero los rulesets comunitarios
+  no terminaron dentro de una ventana local razonable ni produjeron evidencia
+  utilizable. No se añadió un gate inestable y se eliminaron las salidas
+  temporales antes de detener Docker Desktop.
+- La fase técnica versionable está resuelta como se registra arriba. Siguen
+  pendientes la comprobación del backend desplegado y las evidencias de
+  gobierno, riesgo, privacidad, proveedores, auditoría interna y revisión de
+  dirección enumeradas en el
+  [plan](docs/plans/2026-12-19-sgsi-hardening-plan.md).
+- El procedimiento reproducible está en el
+  [runbook de evidencia](docs/operations/SGSI_EVIDENCE_RUNBOOK.md).
+- El [registro inicial de riesgos](docs/operations/SGSI_RISK_REGISTER.md)
+  conserva propietarios y valoración como “por designar/por evaluar” hasta que
+  dirección apruebe alcance, metodología y criterios de aceptación.
 
 ### Despliegue de controles antifraude de cupones
 
